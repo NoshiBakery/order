@@ -631,3 +631,36 @@ html[data-theme="dark"] .order-sales-summary-card.tone-purple .order-sales-summa
 /* Order quick actions */
 html[data-theme="dark"] .order-quick-dialog { --quick-bg:#141c25; --quick-panel:#19232e; --quick-text:#f4f0eb; --quick-muted:#c0b5aa; --quick-border:#36434e; --quick-accent:#805338; --quick-soft:#292724; --quick-danger:#e2a1a1; }
 html[data-theme="dark"] .order-quick-dialog [data-quick="confirm-delete"] { background:#8d4347; border-color:#8d4347; }
+
+
+/* سجل الطلبات: الحفاظ على دلالة ألوان الدفع في الوضع الداكن */
+html[data-theme="dark"] .orders-record-table tr.payment-transfer > td {
+  background: #183347 !important;
+  color: #d9efff !important;
+}
+html[data-theme="dark"] .orders-record-table tr.payment-transfer-unpaid > td {
+  background: #49351f !important;
+  color: #ffedcf !important;
+}
+html[data-theme="dark"] .orders-record-table tr.payment-transfer-unpaid .unpaid-transfer {
+  color: #ffd08a !important;
+}
+html[data-theme="dark"] .orders-record-table tr.payment-cash > td {
+  background: #1d3a2b !important;
+  color: #dcf7e5 !important;
+}
+html[data-theme="dark"] .orders-record-table tr.payment-not-set > td {
+  background: #442629 !important;
+  color: #ffe0e0 !important;
+}
+html[data-theme="dark"] .orders-record-table .order-amount-cell,
+html[data-theme="dark"] .orders-record-table .client-name {
+  color: inherit !important;
+}
+
+
+/* سجل الطلبات: بطاقات الجوال في الوضع الداكن */
+html[data-theme="dark"] .orders-record-table tbody td::before { color: #c7b7a8; }
+html[data-theme="dark"] .orders-record-table tbody tr { border-color: rgba(255,255,255,.12); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
+html[data-theme="dark"] .orders-record-table tbody td { border-bottom-color: rgba(255,255,255,.10); }
+html[data-theme="dark"] .orders-record-table .emad-paid-control { color: inherit; }

@@ -975,3 +975,153 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 .order-quick-status { margin: 0; color: var(--quick-muted); font-size: .85rem; }
 .order-quick-status:empty { display: none; }
 @media (max-width: 360px) { .order-quick-header { padding: 13px; } .order-quick-body { padding: 10px; } .order-quick-delivery { flex-wrap: wrap; } }
+
+
+/* سجل الطلبات: خمسة أعمدة على الكمبيوتر وبطاقات واضحة على الجوال */
+.orders-record-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.orders-record-table th,
+.orders-record-table td {
+  padding: 10px 8px;
+  vertical-align: middle;
+}
+.orders-record-table th:nth-child(1),
+.orders-record-table td:nth-child(1) { width: 10%; }
+.orders-record-table th:nth-child(2),
+.orders-record-table td:nth-child(2) { width: 20%; text-align: right; }
+.orders-record-table th:nth-child(3),
+.orders-record-table td:nth-child(3) { width: 18%; text-align: center; }
+.orders-record-table th:nth-child(4),
+.orders-record-table td:nth-child(4) { width: 15%; white-space: nowrap; }
+.orders-record-table th:nth-child(5),
+.orders-record-table td:nth-child(5) { width: 37%; }
+.orders-record-table .order-number-cell {
+  text-align: center;
+  white-space: nowrap;
+}
+.orders-record-table .order-number-cell > strong {
+  display: block;
+  font-weight: 900;
+  font-size: 1.05em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 5px;
+}
+.emad-paid-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: .68em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.orders-record-table .checkbox { width: 16px; height: 16px; margin: 0; }
+.orders-record-table .client-name {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  color: inherit;
+}
+.orders-record-table .order-date-cell { direction: ltr; text-align: center; white-space: nowrap; font-size: .92em; }
+.orders-record-table .order-amount-cell {
+  direction: rtl;
+  text-align: center;
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.orders-record-table .order-payment-actions-cell { min-width: 0; }
+.orders-record-table .order-payment-cell { font-weight: 800; margin-bottom: 7px; }
+.orders-record-table .action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.orders-record-table .action-btn {
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: .76em;
+}
+.payment-transfer-unpaid { background-color: #fff1dc; }
+.payment-transfer-unpaid td { color: #70451d; }
+.payment-transfer-unpaid .unpaid-transfer { color: #a65b12; }
+
+@media (max-width: 700px) {
+  .table-container { overflow: visible; padding: 0 9px; }
+  .orders-record-table,
+  .orders-record-table tbody { display: block; width: 100%; }
+  .orders-record-table thead { display: none; }
+  .orders-record-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 12px;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 9px 11px;
+    border: 1px solid rgba(80, 60, 40, .14);
+    border-radius: 13px;
+    box-shadow: 0 2px 7px rgba(0,0,0,.07);
+  }
+  .orders-record-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: auto !important;
+    min-width: 0;
+    padding: 8px 2px;
+    border-bottom: 1px solid rgba(80, 60, 40, .10);
+    text-align: right !important;
+    white-space: normal;
+    font-size: .91em;
+  }
+  .orders-record-table tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: #795b43;
+    font-size: .78em;
+    font-weight: 800;
+  }
+  .orders-record-table tbody td.order-number-cell {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(80, 60, 40, .16);
+  }
+  .orders-record-table .order-number-cell::before { content: none; }
+  .orders-record-table .order-number-cell > strong { margin: 0; font-size: 1.08em; }
+  .orders-record-table tbody td.client-name { grid-column: 1 / -1; }
+  .orders-record-table tbody td.order-date-cell,
+  .orders-record-table tbody td.order-amount-cell {
+    min-height: 52px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+  }
+  .orders-record-table .order-date-cell bdi { font-size: .82em; }
+  .orders-record-table tbody td.order-payment-actions-cell {
+    grid-column: 1 / -1;
+    display: block;
+    padding-top: 10px;
+    border-bottom: 0;
+  }
+  .orders-record-table tbody td.order-payment-actions-cell::before { display: block; margin-bottom: 7px; }
+  .orders-record-table .order-payment-cell { margin-bottom: 9px; text-align: center; }
+  .orders-record-table .action-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .orders-record-table .action-btn { width: 100%; min-height: 40px; padding: 7px 5px; font-size: .82em; }
+}
+
+@media (max-width: 360px) {
+  .table-container { padding: 0 6px; }
+  .orders-record-table tbody tr { padding: 7px 8px; gap: 0 7px; }
+  .orders-record-table tbody td { font-size: .85em; }
+  .orders-record-table .action-btn { font-size: .76em; }
+}
