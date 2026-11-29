@@ -11,7 +11,7 @@
 ========================================================= */
 // إعدادات حجم الخط
   const MIN_FONT_SIZE = 6;
-  const MAX_FONT_SIZE = 24;
+  const MAX_FONT_SIZE = 30;
   const DEFAULT_FONT_SIZE = 16;
   let currentFontSize = DEFAULT_FONT_SIZE;
 
@@ -349,6 +349,7 @@ function sendWhatsAppToClient(clientName, monthKey, orderIndex) {
 
     if (orderBoard) {
       orderBoard.style.setProperty("--order-board-font-size", currentFontSize + "px");
+      orderBoard.classList.toggle("order-board-large-font", currentFontSize >= 24);
     }
 
     // Keep the existing client-name sizing behavior outside the order board.
