@@ -340,30 +340,20 @@ function sendWhatsAppToClient(clientName, monthKey, orderIndex) {
 
   // دالة لتطبيق حجم الخط على الجدول
   function applyFontSizeToTable() {
-    const compactOrdersTable = document.querySelector('.noshi-orders-table');
-    const tableCells = document.querySelectorAll('table td, table th');
-    tableCells.forEach(cell => {
-      if (compactOrdersTable && compactOrdersTable.contains(cell)) {
-        cell.style.fontSize = '';
-      } else {
-        cell.style.fontSize = currentFontSize + 'px';
-      }
+    const compactTable = document.querySelector('.noshi-orders-table');
+    document.querySelectorAll('table td, table th').forEach(cell => {
+      if (compactTable && compactTable.contains(cell)) cell.style.fontSize = '';
+      else cell.style.fontSize = currentFontSize + 'px';
     });
 
-    // Keep the saved font preference while allowing responsive CSS sizing.
-    if (compactOrdersTable) {
-      compactOrdersTable.style.setProperty('--noshi-orders-font-size', currentFontSize + 'px');
+    if (compactTable) {
+      compactTable.style.setProperty('--noshi-orders-font-size', currentFontSize + 'px');
     }
 
-    const clientNames = document.querySelectorAll('.client-name');
-    clientNames.forEach(name => {
-      name.style.fontSize = compactOrdersTable && compactOrdersTable.contains(name)
-        ? ''
-        : (currentFontSize + 2) + 'px';
+    document.querySelectorAll('.client-name').forEach(name => {
+      name.style.fontSize = compactTable && compactTable.contains(name) ? '' : (currentFontSize + 2) + 'px';
     });
-
-    const actionButtons = document.querySelectorAll('.action-btn');
-    actionButtons.forEach(btn => {
+    document.querySelectorAll('.action-btn').forEach(btn => {
       btn.style.fontSize = (currentFontSize - 2) + 'px';
     });
   }
@@ -491,15 +481,15 @@ if (
   function displayOrders(monthEntries) {
     let html = `
       <div class="table-container noshi-orders-table">
-        <table>
+        <table aria-label="سجل الطلبات">
           <thead>
-            <tr>
-              <th aria-label="مسدد من عماد"></th>
-              <th>#</th>
-              <th>العميل</th>
-              <th>التاريخ</th>
-              <th>المبلغ</th>
-              <th>الدفع</th>
+            <tr class="noshi-orders-head">
+              <th class="order-check-head" aria-label="مسدد من عماد"></th>
+              <th class="order-sequence-head">#</th>
+              <th class="order-client-head">العميل</th>
+              <th class="order-date-head">التاريخ</th>
+              <th class="order-amount-head">المبلغ</th>
+              <th class="order-payment-head">الدفع</th>
             </tr>
           </thead>
           <tbody>`;
@@ -513,24 +503,23 @@ if (
         ? (order.transferred ? "payment-transfer" : "payment-transfer-pending")
         : paymentMethod === "cash" ? "payment-cash" : "payment-not-set";
 
-      let paymentText = paymentMethod === "transfer"
+      const paymentText = paymentMethod === "transfer"
         ? (order.transferred ? "تم التحويل" : "لم يتم التحويل")
         : paymentMethod === "cash" ? "كاش" : "غير محدد";
 
       html += `
         <tr id="order-${displayIndex}" class="${paymentClass} order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
-          <td>
-            <input type="checkbox" class="checkbox"
-              aria-label="مسدد من عماد"
+          <td class="order-check-cell">
+            <input type="checkbox" class="checkbox" aria-label="مسدد من عماد"
               ${order.paidByEmad ? 'checked' : ''}
               onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
             >
           </td>
-          <td class="order-sequence">${displayIndex + 1}</td>
-          <td class="client-name">${escapePaymentHtml(order.client || "—")}</td>
-          <td><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
-          <td><bdi dir="ltr">${totalAfter.toFixed(2)} ريال</bdi></td>
-          <td><span class="order-payment-label">${paymentText}</span></td>
+          <td class="order-sequence-cell">${displayIndex + 1}</td>
+          <td class="client-name order-client-cell">${escapePaymentHtml(order.client || "—")}</td>
+          <td class="order-date-cell"><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
+          <td class="order-amount-cell"><bdi dir="ltr">${totalAfter.toFixed(2)} ريال</bdi></td>
+          <td class="order-payment-cell"><span class="order-payment-label">${paymentText}</span></td>
         </tr>`;
     });
 
@@ -1164,7 +1153,7 @@ function openQuickOrder(sourceMonth, index) {
       <button type="button" data-quick="close" class="order-quick-close" aria-label="إغلاق">×</button>
     </header>
     <div class="order-quick-body">
-      <div class="order-quick-overview"><div><small>إجمالي الطلب</small><strong class="order-quick-price" dir="ltr" data-noshi-display-skip><span>ر.س</span><span>${esc(Number(order.totalAfter || 0).toFixed(2))}</span></strong></div><button type="button" data-quick="invoice">🧾 الفاتورة</button></div>
+      <div class="order-quick-overview"><div><small>إجمالي الطلب</small><strong class="order-quick-price" dir="ltr" data-noshi-display-skip><span>ر.س</span><span>${esc(Number(order.totalAfter || 0).toFixed(2))}</span></strong></div><button type="button" data-quick="invoice">🧾 الفاتورة</button>${order.paymentMethod === "transfer" && !order.transferred ? '<button type="button" data-quick="whatsapp">📱 تذكير واتساب</button>' : ''}</div>
       <section class="order-quick-section">
         <button type="button" data-quick="rename">👤 تعديل اسم العميلة</button>
         <div data-quick-name-box hidden>
@@ -1299,6 +1288,12 @@ function openQuickOrder(sourceMonth, index) {
       if (!target) { status.textContent = "تعذر تحديد الطلب؛ حدّثي الصفحة"; return; }
       close();
       return showDetails(sourceMonth, target.index, event);
+    }
+    if (action === "whatsapp") {
+      const target = findQuickOrder(salesData, sourceMonth, baseline);
+      if (!target) { status.textContent = "تعذر تحديد الطلب؛ حدّثي الصفحة"; return; }
+      close();
+      return sendWhatsAppToClient(target.order.client || "", sourceMonth, target.index);
     }
     if (action === "rename") { dialog.querySelector("[data-quick-name-box]").hidden = false; nameInput.focus(); return; }
     if (action === "delete") { confirmBox.hidden = false; confirmBox.querySelector('[data-quick="cancel-delete"]').focus(); return; }
@@ -1947,17 +1942,16 @@ function resetSummaryDay() {
   // دالة خاصة لعرض الطلبات غير المحولة (معدلة بإضافة زر واتساب)
   function displayUnpaidOrders(unpaidOrders) {
     let html = `
-      <div class="table-container">
-        <table>
+      <div class="table-container noshi-orders-table">
+        <table aria-label="الطلبات غير المحولة">
           <thead>
-            <tr>
-              <th>✔️</th>
-              <th>#</th>
-              <th>التاريخ</th>
-              <th>العميل</th>
-              <th>المبلغ</th>
-              <th>طريقة الدفع</th>
-              <th>الإجراءات</th>
+            <tr class="noshi-orders-head">
+              <th class="order-check-head" aria-label="مسدد من عماد"></th>
+              <th class="order-sequence-head">#</th>
+              <th class="order-client-head">العميل</th>
+              <th class="order-date-head">التاريخ</th>
+              <th class="order-amount-head">المبلغ</th>
+              <th class="order-payment-head">الدفع</th>
             </tr>
           </thead>
           <tbody>`;
@@ -1965,41 +1959,24 @@ function resetSummaryDay() {
     unpaidOrders.forEach(({ order, sourceMonth: monthKey, index: originalIndex }, index) => {
       const orderDate = formatOrderTableDate(order.date);
       const totalAfter = parseFloat(order.totalAfter);
-      
       html += `
-        <tr class="payment-not-set order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
-          <td>
-            <input type="checkbox" class="checkbox" 
+        <tr class="payment-transfer-pending order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
+          <td class="order-check-cell">
+            <input type="checkbox" class="checkbox" aria-label="مسدد من عماد"
               ${order.paidByEmad ? 'checked' : ''}
               onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
             >
           </td>
-          <td>${index + 1}</td>
-          <td><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
-          <td class="client-name">${escapePaymentHtml(order.client || "—")}</td>
-          <td>${totalAfter.toFixed(2)} ريال</td>
-          <td><span class='unpaid-transfer'>لم يتم التحويل ⚠️</span></td>
-          <td>
-            <div class="action-buttons">
-              <button class="action-btn details-btn" onclick="playSound('clickSound'); showDetails('${monthKey}', ${originalIndex}, event)">
-                عرض الفاتورة
-              </button>
-              <button class="action-btn edit-btn" onclick="editPaymentMethod('${monthKey}', ${originalIndex}, event)">
-                تعديل الدفع
-              </button>
-              <button class="action-btn whatsapp-btn" onclick="sendWhatsAppToClient(${escapePaymentHtml(JSON.stringify(String(order.client || "")))}, '${monthKey}', ${originalIndex})">
-                📱 واتساب
-              </button>
-              <button class="action-btn delete-btn" onclick="playSound('deleteSound'); deleteOrder('${monthKey}', ${originalIndex}, event)">
-                حذف الطلب
-              </button>
-            </div>
-           </td>
-         </tr>`;
+          <td class="order-sequence-cell">${index + 1}</td>
+          <td class="client-name order-client-cell">${escapePaymentHtml(order.client || "—")}</td>
+          <td class="order-date-cell"><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
+          <td class="order-amount-cell"><bdi dir="ltr">${totalAfter.toFixed(2)} ريال</bdi></td>
+          <td class="order-payment-cell"><span class="order-payment-label">لم يتم التحويل</span></td>
+        </tr>`;
     });
 
-    html += `</tbody> </table> </div>`;
-    
+    html += `</tbody></table></div>`;
+
     const totalUnpaidAmount = unpaidOrders.reduce((sum, { order }) => {
       return sum + parseFloat(order.totalAfter);
     }, 0);

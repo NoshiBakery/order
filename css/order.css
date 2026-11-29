@@ -977,246 +977,155 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 @media (max-width: 360px) { .order-quick-header { padding: 13px; } .order-quick-body { padding: 10px; } .order-quick-delivery { flex-wrap: wrap; } }
 
 
-/* NOSHI orders table — approved compact layout */
+/* NOSHI Model 04 — full-width desktop table + aligned compact iPhone rows */
 .noshi-orders-table {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
+  overflow: visible;
   -webkit-overflow-scrolling: touch;
 }
 .noshi-orders-table table {
   width: 100%;
-  min-width: 650px;
+  min-width: 0;
   table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 0 5px;
+  border-spacing: 0 6px;
   background: transparent;
   color: #342b27;
-  font-size: 13px;
-}
-.noshi-orders-table thead tr {
-  background: transparent;
-}
-.noshi-orders-table th,
-.noshi-orders-table td {
-  padding: 7px 4px;
-  text-align: center;
-  vertical-align: middle;
-  border: 0;
-  white-space: nowrap;
-  word-break: normal;
   font-size: var(--noshi-orders-font-size, 13px);
 }
-.noshi-orders-table th {
-  color: #786a60;
-  background: transparent;
-  font-weight: 800;
-  padding-top: 3px;
-  padding-bottom: 5px;
+.noshi-orders-table thead tr {
+  background: #f0dfcc;
 }
-.noshi-orders-table th:nth-child(1),
-.noshi-orders-table td:nth-child(1) { width: 34px; padding-inline: 3px; }
-.noshi-orders-table th:nth-child(2),
-.noshi-orders-table td:nth-child(2) { width: 38px; padding-inline: 2px; }
-.noshi-orders-table th:nth-child(3),
-.noshi-orders-table td:nth-child(3) { width: 22%; }
-.noshi-orders-table th:nth-child(4),
-.noshi-orders-table td:nth-child(4) { width: 30%; }
-.noshi-orders-table th:nth-child(5),
-.noshi-orders-table td:nth-child(5) { width: 105px; }
-.noshi-orders-table th:nth-child(6),
-.noshi-orders-table td:nth-child(6) { width: 145px; }
-.noshi-orders-table tbody tr {
-  cursor: pointer;
+.noshi-orders-table thead th {
+  padding: 11px 8px;
+  background: #f0dfcc;
+  color: #654b3a;
+  border-top: 1px solid #e3cbb4;
+  border-bottom: 1px solid #e3cbb4;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
 }
+.noshi-orders-table thead th:first-child { border-radius: 0 9px 9px 0; }
+.noshi-orders-table thead th:last-child { border-radius: 9px 0 0 9px; }
+.noshi-orders-table thead th:nth-child(1) { width: 42px; }
+.noshi-orders-table thead th:nth-child(2) { width: 48px; }
+.noshi-orders-table thead th:nth-child(3) { width: 23%; }
+.noshi-orders-table thead th:nth-child(4) { width: 25%; }
+.noshi-orders-table thead th:nth-child(5) { width: 125px; }
+.noshi-orders-table thead th:nth-child(6) { width: 150px; }
+.noshi-orders-table tbody tr { cursor: pointer; }
 .noshi-orders-table tbody td {
-  background: #fff;
+  padding: 10px 8px;
   color: #342b27;
-  border-top: 1px solid rgba(86, 66, 51, .08);
-  border-bottom: 1px solid rgba(86, 66, 51, .08);
-}
-.noshi-orders-table tbody td:first-child {
-  border-right: 4px solid transparent;
-  border-radius: 0 9px 9px 0;
-}
-.noshi-orders-table tbody td:last-child {
-  border-radius: 9px 0 0 9px;
-}
-.noshi-orders-table tbody tr.payment-cash td {
-  background: #e8f5e9;
-}
-.noshi-orders-table tbody tr.payment-cash td:first-child {
-  border-right-color: #78ae82;
-}
-.noshi-orders-table tbody tr.payment-transfer td {
-  background: #e3f2fd;
-}
-.noshi-orders-table tbody tr.payment-transfer td:first-child {
-  border-right-color: #79b8d8;
-}
-.noshi-orders-table tbody tr.payment-transfer-pending td {
-  background: #fff1dc;
-}
-.noshi-orders-table tbody tr.payment-transfer-pending td:first-child {
-  border-right-color: #dfa64e;
-}
-.noshi-orders-table tbody tr.payment-not-set td {
-  background: #ffebee;
-}
-.noshi-orders-table tbody tr.payment-not-set td:first-child {
-  border-right-color: #d98b91;
-}
-.noshi-orders-table .order-sequence {
-  color: #514239;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-}
-.noshi-orders-table .client-name {
-  color: #302722 !important;
-  font-size: calc(var(--noshi-orders-font-size, 13px) + 2px);
-  font-weight: 900;
-  text-align: right;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-.noshi-orders-table .order-payment-label {
-  display: inline-block;
-  padding: 4px 8px;
-  border: 1px solid rgba(80, 65, 50, .12);
-  border-radius: 7px;
-  background: rgba(255,255,255,.58);
-  color: #514239;
-  font-size: 11px;
-  font-weight: 800;
-}
-.noshi-orders-table .checkbox {
-  width: 17px;
-  height: 17px;
+  border-top: 1px solid rgba(86,66,51,.10);
+  border-bottom: 1px solid rgba(86,66,51,.10);
+  text-align: center;
   vertical-align: middle;
-  cursor: pointer;
+  font-size: var(--noshi-orders-font-size, 13px);
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #fff;
 }
-.noshi-orders-table .order-quick-row:hover td {
-  filter: brightness(.975);
-}
-.noshi-orders-table .order-quick-row:focus-visible {
-  outline: 2px solid #9b6948;
-  outline-offset: 1px;
-}
+.noshi-orders-table tbody td:first-child { border-right: 4px solid transparent; border-radius: 0 9px 9px 0; }
+.noshi-orders-table tbody td:last-child { border-radius: 9px 0 0 9px; }
+.noshi-orders-table tbody tr.payment-cash td { background: #e8f5e9; }
+.noshi-orders-table tbody tr.payment-cash td:first-child { border-right-color: #78ae82; }
+.noshi-orders-table tbody tr.payment-transfer td { background: #e3f2fd; }
+.noshi-orders-table tbody tr.payment-transfer td:first-child { border-right-color: #79b8d8; }
+.noshi-orders-table tbody tr.payment-transfer-pending td { background: #fff1dc; }
+.noshi-orders-table tbody tr.payment-transfer-pending td:first-child { border-right-color: #dfa64e; }
+.noshi-orders-table tbody tr.payment-not-set td { background: #ffebee; }
+.noshi-orders-table tbody tr.payment-not-set td:first-child { border-right-color: #d98b91; }
+.noshi-orders-table .order-sequence-cell { font-weight: 900; font-variant-numeric: tabular-nums; color: #514239; }
+.noshi-orders-table .order-client-cell { color: #302722 !important; font-size: calc(var(--noshi-orders-font-size, 13px) + 1px); font-weight: 900; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+.noshi-orders-table .order-date-cell bdi { white-space: nowrap; }
+.noshi-orders-table .order-amount-cell { font-weight: 900; }
+.noshi-orders-table .order-payment-label { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 4px 10px; border: 1px solid rgba(80,65,50,.14); border-radius: 7px; background: rgba(255,255,255,.62); color: #514239; font-size: 11px; font-weight: 900; white-space: nowrap; }
+.noshi-orders-table .checkbox { width: 17px; height: 17px; margin: 0; vertical-align: middle; accent-color: #805338; cursor: pointer; }
+.noshi-orders-table .order-quick-row:hover td { filter: brightness(.975); }
+.noshi-orders-table .order-quick-row:focus-visible { outline: 2px solid #9b6948; outline-offset: 1px; }
 
-/* Mobile: compact two-line cards, with column labels aligned above each value. */
 @media (max-width: 760px) {
-  .noshi-orders-table {
-    overflow: visible;
-  }
+  .noshi-orders-table { overflow: visible; }
   .noshi-orders-table table,
   .noshi-orders-table thead,
-  .noshi-orders-table tbody {
-    display: block;
-    width: 100%;
-    min-width: 0;
-  }
-  .noshi-orders-table table {
-    border-spacing: 0;
-  }
+  .noshi-orders-table tbody { display: block; width: 100%; min-width: 0; }
+  .noshi-orders-table table { border-spacing: 0; }
+  .noshi-orders-table thead { margin-bottom: 5px; }
   .noshi-orders-table thead tr,
   .noshi-orders-table tbody tr {
     display: grid;
-    grid-template-columns: 22px 25px minmax(0, 1fr) auto;
-    grid-template-areas:
-      "check sequence client amount"
-      ". . date payment";
-    column-gap: 3px;
-    row-gap: 2px;
+    direction: ltr;
+    grid-template-columns: 22px 25px minmax(0,1fr) auto;
+    grid-template-areas: "amount client sequence check" "payment date sequence check";
+    column-gap: 4px;
+    row-gap: 3px;
     align-items: center;
   }
   .noshi-orders-table thead tr {
-    padding: 0 7px 5px;
-  }
-  .noshi-orders-table tbody {
-    display: grid;
-    gap: 6px;
-  }
-  .noshi-orders-table tbody tr {
-    padding: 7px 7px;
-    border: 1px solid rgba(86, 66, 51, .10);
+    min-height: 48px;
+    padding: 6px 7px;
+    border: 1px solid #e3cbb4;
     border-radius: 9px;
-    box-shadow: 0 1px 5px rgba(48, 35, 27, .035);
+    background: #f0dfcc;
+    box-shadow: 0 1px 3px rgba(48,35,27,.04);
   }
-  .noshi-orders-table th,
-  .noshi-orders-table td {
+  .noshi-orders-table tbody { display: grid; gap: 6px; }
+  .noshi-orders-table tbody tr {
+    padding: 7px;
+    border: 1px solid rgba(86,66,51,.10);
+    border-radius: 9px;
+    box-shadow: 0 1px 4px rgba(48,35,27,.035);
+  }
+  .noshi-orders-table thead th,
+  .noshi-orders-table tbody td {
     display: block;
     width: auto !important;
     min-width: 0;
+    margin: 0;
     padding: 0;
     border: 0;
     border-radius: 0 !important;
+    direction: rtl;
     text-align: right;
     white-space: nowrap;
-    font-size: clamp(9px, var(--noshi-orders-font-size, 13px), 16px);
     line-height: 1.35;
+    font-size: clamp(9px, var(--noshi-orders-font-size, 13px), 14px);
+    background: transparent;
   }
-  .noshi-orders-table th:nth-child(1),
-  .noshi-orders-table td:nth-child(1) { grid-area: check; }
-  .noshi-orders-table th:nth-child(2),
-  .noshi-orders-table td:nth-child(2) { grid-area: sequence; }
-  .noshi-orders-table th:nth-child(3),
-  .noshi-orders-table td:nth-child(3) { grid-area: client; }
-  .noshi-orders-table th:nth-child(4),
-  .noshi-orders-table td:nth-child(4) { grid-area: date; }
-  .noshi-orders-table th:nth-child(5),
-  .noshi-orders-table td:nth-child(5) { grid-area: amount; }
-  .noshi-orders-table th:nth-child(6),
-  .noshi-orders-table td:nth-child(6) { grid-area: payment; }
-  .noshi-orders-table th:nth-child(1),
-  .noshi-orders-table td:nth-child(1) {
-    justify-self: center;
-    align-self: center;
-  }
-  .noshi-orders-table th:nth-child(2),
-  .noshi-orders-table td:nth-child(2) {
-    text-align: center;
-  }
-  .noshi-orders-table th:nth-child(3),
-  .noshi-orders-table td:nth-child(3) {
-    text-align: right;
-  }
-  .noshi-orders-table th:nth-child(4),
-  .noshi-orders-table td:nth-child(4) {
-    text-align: right;
-  }
-  .noshi-orders-table th:nth-child(5),
-  .noshi-orders-table td:nth-child(5) {
-    justify-self: end;
-    text-align: left;
-  }
-  .noshi-orders-table th:nth-child(6),
-  .noshi-orders-table td:nth-child(6) {
-    justify-self: end;
-    text-align: left;
-  }
-  .noshi-orders-table .client-name {
-    font-size: clamp(11px, calc(var(--noshi-orders-font-size, 13px) + 1px), 16px);
-    line-height: 1.4;
-  }
-  .noshi-orders-table .order-payment-label {
-    padding: 3px 6px;
-    font-size: 9px;
-  }
-  .noshi-orders-table .checkbox {
-    width: 15px;
-    height: 15px;
-  }
+  .noshi-orders-table thead th { color: #654b3a; font-size: 10px; font-weight: 900; }
+  .noshi-orders-table th:nth-child(1), .noshi-orders-table td:nth-child(1) { grid-area: check; justify-self: center; align-self: center; }
+  .noshi-orders-table th:nth-child(2), .noshi-orders-table td:nth-child(2) { grid-area: sequence; text-align: center; }
+  .noshi-orders-table th:nth-child(3), .noshi-orders-table td:nth-child(3) { grid-area: client; text-align: right; }
+  .noshi-orders-table th:nth-child(4), .noshi-orders-table td:nth-child(4) { grid-area: date; text-align: right; }
+  .noshi-orders-table th:nth-child(5), .noshi-orders-table td:nth-child(5) { grid-area: amount; justify-self: end; text-align: left; }
+  .noshi-orders-table th:nth-child(6), .noshi-orders-table td:nth-child(6) { grid-area: payment; justify-self: end; text-align: left; }
+  .noshi-orders-table tbody td:first-child { border-right: 0; }
+  .noshi-orders-table .order-sequence-cell { font-size: 11px; }
+  .noshi-orders-table .order-client-cell { font-size: clamp(11px, calc(var(--noshi-orders-font-size, 13px) + 1px), 15px); line-height: 1.35; }
+  .noshi-orders-table .order-date-cell { font-size: 10px; }
+  .noshi-orders-table .order-amount-cell { font-size: 11px; }
+  .noshi-orders-table .order-payment-label { min-height: 22px; padding: 3px 6px; font-size: 9px; }
+  .noshi-orders-table .checkbox { width: 16px; height: 16px; }
+  .noshi-orders-table tbody tr.payment-cash td { background: transparent; }
+  .noshi-orders-table tbody tr.payment-transfer td { background: transparent; }
+  .noshi-orders-table tbody tr.payment-transfer-pending td { background: transparent; }
+  .noshi-orders-table tbody tr.payment-not-set td { background: transparent; }
+  .noshi-orders-table tbody tr.payment-cash { background: #e8f5e9; border-right: 4px solid #78ae82; }
+  .noshi-orders-table tbody tr.payment-transfer { background: #e3f2fd; border-right: 4px solid #79b8d8; }
+  .noshi-orders-table tbody tr.payment-transfer-pending { background: #fff1dc; border-right: 4px solid #dfa64e; }
+  .noshi-orders-table tbody tr.payment-not-set { background: #ffebee; border-right: 4px solid #d98b91; }
 }
-@media (max-width: 380px) {
-  .noshi-orders-table thead tr,
-  .noshi-orders-table tbody tr {
-    grid-template-columns: 19px 21px minmax(0, 1fr) auto;
-    column-gap: 2px;
-    row-gap: 2px;
-  }
+@media (max-width: 390px) {
+  .noshi-orders-table thead tr, .noshi-orders-table tbody tr { grid-template-columns: 19px 21px minmax(0,1fr) auto; column-gap: 3px; row-gap: 3px; }
+  .noshi-orders-table thead tr { padding: 6px; }
   .noshi-orders-table tbody tr { padding: 6px; }
-  .noshi-orders-table .client-name { font-size: 11px; }
-  .noshi-orders-table th,
-  .noshi-orders-table td { font-size: 9px; }
+  .noshi-orders-table thead th { font-size: 9px; }
+  .noshi-orders-table .order-client-cell { font-size: 11px; }
+  .noshi-orders-table .order-date-cell { font-size: 9px; }
+  .noshi-orders-table .order-amount-cell { font-size: 10px; }
   .noshi-orders-table .order-payment-label { font-size: 8px; padding: 3px 5px; }
 }
