@@ -639,9 +639,10 @@ html[data-theme="dark"] .order-board {
 }
 
 html[data-theme="dark"] .order-board-header {
-  background: #303039 !important;
-  border-color: #514750 !important;
-  color: #f2dfcf !important;
+  background: #4b3329 !important;
+  border-color: #765744 !important;
+  color: #fff1e2 !important;
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .08) !important;
 }
 
 html[data-theme="dark"] .order-board-row {
