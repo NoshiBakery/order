@@ -664,3 +664,18 @@ html[data-theme="dark"] .orders-record-table tbody td::before { color: #c7b7a8; 
 html[data-theme="dark"] .orders-record-table tbody tr { border-color: rgba(255,255,255,.12); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
 html[data-theme="dark"] .orders-record-table tbody td { border-bottom-color: rgba(255,255,255,.10); }
 html[data-theme="dark"] .orders-record-table .emad-paid-control { color: inherit; }
+
+
+/* سجل الطلبات على الهاتف: تباين واضح للنصوص داخل البطاقات في الوضع الداكن */
+html[data-theme="dark"] .orders-record-table tbody td.client-name,
+html[data-theme="dark"] .orders-record-table .order-number-cell > strong,
+html[data-theme="dark"] .orders-record-table .emad-paid-control {
+  color: #f3f6fa !important;
+}
+html[data-theme="dark"] .orders-record-table tbody td::before {
+  color: #c0cbd6 !important;
+}
+html[data-theme="dark"] .orders-record-table .order-payment-cell {
+  background: rgba(12, 19, 27, .48);
+  color: #f1f5f9;
+}
