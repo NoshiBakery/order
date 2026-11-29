@@ -340,21 +340,25 @@ function sendWhatsAppToClient(clientName, monthKey, orderIndex) {
 
   // دالة لتطبيق حجم الخط على الجدول
   function applyFontSizeToTable() {
-    const compactTable = document.querySelector('.noshi-orders-table');
-    document.querySelectorAll('table td, table th').forEach(cell => {
-      if (compactTable && compactTable.contains(cell)) cell.style.fontSize = '';
-      else cell.style.fontSize = currentFontSize + 'px';
+    const orderBoard = document.querySelector(".order-board");
+    const tableCells = document.querySelectorAll("table td, table th");
+
+    tableCells.forEach(cell => {
+      cell.style.fontSize = currentFontSize + "px";
     });
 
-    if (compactTable) {
-      compactTable.style.setProperty('--noshi-orders-font-size', currentFontSize + 'px');
+    if (orderBoard) {
+      orderBoard.style.setProperty("--order-board-font-size", currentFontSize + "px");
     }
 
-    document.querySelectorAll('.client-name').forEach(name => {
-      name.style.fontSize = compactTable && compactTable.contains(name) ? '' : (currentFontSize + 2) + 'px';
+    // Keep the existing client-name sizing behavior outside the order board.
+    document.querySelectorAll(".client-name").forEach(name => {
+      if (orderBoard && orderBoard.contains(name)) return;
+      name.style.fontSize = (currentFontSize + 2) + "px";
     });
-    document.querySelectorAll('.action-btn').forEach(btn => {
-      btn.style.fontSize = (currentFontSize - 2) + 'px';
+
+    document.querySelectorAll(".action-btn").forEach(button => {
+      button.style.fontSize = (currentFontSize - 2) + "px";
     });
   }
 
@@ -477,26 +481,26 @@ if (
     return `${date} ${hour >= 12 ? 'م' : 'ص'} ${hour % 12 || 12}:${minuteText}`;
   }
 
-  // عرض الطلبات في الجدول
-  function displayOrders(monthEntries) {
-    let html = `
-      <div class="table-container noshi-orders-table">
-        <table aria-label="سجل الطلبات">
-          <thead>
-            <tr class="noshi-orders-head">
-              <th class="order-check-head" aria-label="مسدد من عماد"></th>
-              <th class="order-sequence-head">#</th>
-              <th class="order-client-head">العميل</th>
-              <th class="order-date-head">التاريخ</th>
-              <th class="order-amount-head">المبلغ</th>
-              <th class="order-payment-head">الدفع</th>
-            </tr>
-          </thead>
-          <tbody>`;
+  // مكوّن موحد لعرض الطلبات العادية والطلبات غير المحوّلة.
+  // يعتمد على عناصر Grid مستقلة عن تنسيقات HTML table العامة في الصفحة.
+  function renderOrderBoard(entries, options = {}) {
+    const newestFirst = options.newestFirst === true;
+    const visibleEntries = newestFirst
+      ? [...entries].reverse().map((entry, index) => ({
+          ...entry,
+          displaySequence: entries.length - index
+        }))
+      : entries.map((entry, index) => ({
+          ...entry,
+          displaySequence: index + 1
+        }));
 
-    [...monthEntries].reverse().forEach(({ order, sourceMonth: monthKey, index: originalIndex }, reversedIndex) => {
-      const displayIndex = monthEntries.length - 1 - reversedIndex;
+    const rows = visibleEntries.map(({ order, sourceMonth, index, displaySequence }) => {
       const orderDate = formatOrderTableDate(order.date);
+      const dateParts = orderDate.match(/^(\d{4}\/\d{2}\/\d{2})\s+([مص])\s+(.+)$/);
+      const orderDateMarkup = dateParts
+        ? `<span class="order-board-date-value" dir="ltr">${escapePaymentHtml(dateParts[1])}</span><span class="order-board-date-time"><span class="order-board-date-period" dir="rtl">${escapePaymentHtml(dateParts[2])}</span><bdi class="order-board-date-clock" dir="ltr">${escapePaymentHtml(dateParts[3])}</bdi></span>`
+        : `<bdi class="order-board-date-value" dir="ltr">${escapePaymentHtml(orderDate)}</bdi>`;
       const totalAfter = parseFloat(order.totalAfter);
       const paymentMethod = order.paymentMethod || "not-set";
       const paymentClass = paymentMethod === "transfer"
@@ -507,74 +511,102 @@ if (
         ? (order.transferred ? "تم التحويل" : "لم يتم التحويل")
         : paymentMethod === "cash" ? "كاش" : "غير محدد";
 
-      html += `
-        <tr id="order-${displayIndex}" class="${paymentClass} order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
-          <td class="order-check-cell">
-            <input type="checkbox" class="checkbox" aria-label="مسدد من عماد"
-              ${order.paidByEmad ? 'checked' : ''}
-              onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
+      return `
+        <article
+          class="order-board-row order-quick-row ${paymentClass}"
+          data-order-month="${escapePaymentHtml(sourceMonth)}"
+          data-order-index="${index}"
+          data-order-sequence="${displaySequence}"
+          tabindex="0"
+          aria-label="طلب رقم ${displaySequence} للعميل ${escapePaymentHtml(order.client || "—")}"
+        >
+          <div class="order-board-cell order-board-paid">
+            <input
+              type="checkbox"
+              class="checkbox"
+              aria-label="مسدد من عماد"
+              ${order.paidByEmad ? "checked" : ""}
+              onchange="updatePaymentStatus('${sourceMonth}', ${index}, this.checked, event)"
             >
-          </td>
-          <td class="order-sequence-cell">${displayIndex + 1}</td>
-          <td class="client-name order-client-cell">${escapePaymentHtml(order.client || "—")}</td>
-          <td class="order-date-cell"><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
-          <td class="order-amount-cell"><bdi dir="ltr">${totalAfter.toFixed(2)} ريال</bdi></td>
-          <td class="order-payment-cell"><span class="order-payment-label">${paymentText}</span></td>
-        </tr>`;
-    });
+          </div>
+          <div class="order-board-cell order-board-sequence">${displaySequence}</div>
+          <div class="order-board-cell order-board-client client-name">${escapePaymentHtml(order.client || "—")}</div>
+          <div class="order-board-cell order-board-date">${orderDateMarkup}</div>
+          <div class="order-board-cell order-board-amount"><bdi dir="ltr"><span dir="rtl">ريال</span>&nbsp;<span dir="ltr">${totalAfter.toFixed(2)}</span></bdi></div>
+          <div class="order-board-cell order-board-payment">
+            <span class="order-board-payment-badge">${paymentText}</span>
+          </div>
+        </article>`;
+    }).join("");
 
-    html += `</tbody></table></div>`;
-    
-// ملخص مبيعات الشهر
-html += `
-  <div class="orange-line"></div>
-  <section class="order-sales-summary order-sales-summary-month">
-    <h3 class="order-sales-summary-title">ملخص مبيعات الشهر</h3>
+    return `
+      <section class="order-board" aria-label="${newestFirst ? "سجل الطلبات" : "الطلبات غير المحوّلة"}">
+        <div class="order-board-header" aria-hidden="true">
+          <span class="order-board-heading order-board-heading-paid"></span>
+          <span class="order-board-heading order-board-heading-sequence">#</span>
+          <span class="order-board-heading order-board-heading-client">العميل</span>
+          <span class="order-board-heading order-board-heading-date">التاريخ</span>
+          <span class="order-board-heading order-board-heading-amount">المبلغ</span>
+          <span class="order-board-heading order-board-heading-payment">الدفع</span>
+        </div>
+        <div class="order-board-list">${rows}</div>
+      </section>`;
+  }
 
-    <div class="order-sales-summary-grid">
-      <div class="order-sales-summary-card tone-orange">
-        <div class="order-sales-summary-label">عدد الطلبات</div>
-        <div class="order-sales-summary-value">${totalOrders}</div>
-      </div>
+  // عرض الطلبات في سجل الشهر.
+  function displayOrders(monthEntries) {
+    let html = renderOrderBoard(monthEntries, { newestFirst: true });
 
-      <div class="order-sales-summary-card tone-green">
-        <div class="order-sales-summary-label">إجمالي المبيعات</div>
-        <div class="order-sales-summary-value">${grossSales.toFixed(2)} ريال</div>
-      </div>
+    // ملخص مبيعات الشهر
+    html += `
+      <div class="orange-line"></div>
+      <section class="order-sales-summary order-sales-summary-month">
+        <h3 class="order-sales-summary-title">ملخص مبيعات الشهر</h3>
 
-      <div class="order-sales-summary-card tone-orange">
-        <div class="order-sales-summary-label">صافي المبيعات</div>
-        <div class="order-sales-summary-value">${netSales.toFixed(2)} ريال</div>
-      </div>
+        <div class="order-sales-summary-grid">
+          <div class="order-sales-summary-card tone-orange">
+            <div class="order-sales-summary-label">عدد الطلبات</div>
+            <div class="order-sales-summary-value">${totalOrders}</div>
+          </div>
 
-      <div class="order-sales-summary-card tone-blue">
-        <div class="order-sales-summary-label">تكاليف التوصيل</div>
-        <div class="order-sales-summary-value">${deliveryCost.toFixed(2)} ريال</div>
-      </div>
+          <div class="order-sales-summary-card tone-green">
+            <div class="order-sales-summary-label">إجمالي المبيعات</div>
+            <div class="order-sales-summary-value">${grossSales.toFixed(2)} ريال</div>
+          </div>
 
-      <div class="order-sales-summary-card tone-red">
-        <div class="order-sales-summary-label">المبالغ المحولة والغير محولة</div>
-        <div class="order-sales-summary-value">${unpaidAmount.toFixed(2)} ريال</div>
-      </div>
+          <div class="order-sales-summary-card tone-orange">
+            <div class="order-sales-summary-label">صافي المبيعات</div>
+            <div class="order-sales-summary-value">${netSales.toFixed(2)} ريال</div>
+          </div>
 
-      <div class="order-sales-summary-card tone-purple">
-        <div class="order-sales-summary-label">المبالغ المحولة من العملاء</div>
-        <div class="order-sales-summary-value">${clientTransferredNotCheckedAmount.toFixed(2)} ريال</div>
-        <div class="order-sales-summary-meta">عددها: ${clientTransferredNotCheckedCount}</div>
-      </div>
+          <div class="order-sales-summary-card tone-blue">
+            <div class="order-sales-summary-label">تكاليف التوصيل</div>
+            <div class="order-sales-summary-value">${deliveryCost.toFixed(2)} ريال</div>
+          </div>
 
-      <div class="order-sales-summary-card tone-purple order-sales-summary-ribbon">
-        <div class="order-sales-summary-label">🎀 مبالغ الشريط — عماد</div>
-        <div class="order-sales-summary-value">${phraseStripAmount.toFixed(2)} ريال</div>
-        <div class="order-sales-summary-meta">العدد: ${phraseStripQuantity}</div>
-      </div>
-    </div>
-  </section>
-`;
+          <div class="order-sales-summary-card tone-red">
+            <div class="order-sales-summary-label">المبالغ المحولة والغير محولة</div>
+            <div class="order-sales-summary-value">${unpaidAmount.toFixed(2)} ريال</div>
+          </div>
+
+          <div class="order-sales-summary-card tone-purple">
+            <div class="order-sales-summary-label">المبالغ المحولة من العملاء</div>
+            <div class="order-sales-summary-value">${clientTransferredNotCheckedAmount.toFixed(2)} ريال</div>
+            <div class="order-sales-summary-meta">عددها: ${clientTransferredNotCheckedCount}</div>
+          </div>
+
+          <div class="order-sales-summary-card tone-purple order-sales-summary-ribbon">
+            <div class="order-sales-summary-label">🎀 مبالغ الشريط — عماد</div>
+            <div class="order-sales-summary-value">${phraseStripAmount.toFixed(2)} ريال</div>
+            <div class="order-sales-summary-meta">العدد: ${phraseStripQuantity}</div>
+          </div>
+        </div>
+      </section>
+    `;
 
     container.innerHTML = html;
-    
-    // تطبيق حجم الخط بعد عرض الجدول
+
+    // تطبيق حجم الخط بعد عرض مكوّن الطلبات.
     setTimeout(() => {
       applyFontSizeToTable();
     }, 50);
@@ -1140,6 +1172,7 @@ function openQuickOrder(sourceMonth, index) {
   const esc = escapePaymentHtml;
   const number = order.externalOrderNumber ? String(order.externalOrderNumber).padStart(4, "0") : (order.id || order.orderNumber || "غير متوفر");
   const method = ["cash", "transfer", "not-set"].includes(order.paymentMethod) ? order.paymentMethod : "not-set";
+  const needsTransferReminder = method === "transfer" && !order.transferred;
   const slots = Array.isArray(order.deliveries) ? order.deliveries : [];
   const dialog = document.createElement("dialog");
   dialog.id = "orderQuickDialog";
@@ -1153,7 +1186,13 @@ function openQuickOrder(sourceMonth, index) {
       <button type="button" data-quick="close" class="order-quick-close" aria-label="إغلاق">×</button>
     </header>
     <div class="order-quick-body">
-      <div class="order-quick-overview"><div><small>إجمالي الطلب</small><strong class="order-quick-price" dir="ltr" data-noshi-display-skip><span>ر.س</span><span>${esc(Number(order.totalAfter || 0).toFixed(2))}</span></strong></div><button type="button" data-quick="invoice">🧾 الفاتورة</button>${order.paymentMethod === "transfer" && !order.transferred ? '<button type="button" data-quick="whatsapp">📱 تذكير واتساب</button>' : ''}</div>
+      <div class="order-quick-overview">
+        <div><small>إجمالي الطلب</small><strong class="order-quick-price" dir="ltr" data-noshi-display-skip><span>ر.س</span><span>${esc(Number(order.totalAfter || 0).toFixed(2))}</span></strong></div>
+        <div class="order-quick-overview-actions">
+          <button type="button" data-quick="invoice">🧾 الفاتورة</button>
+          ${needsTransferReminder ? '<button type="button" data-quick="whatsapp">📱 واتساب</button>' : ""}
+        </div>
+      </div>
       <section class="order-quick-section">
         <button type="button" data-quick="rename">👤 تعديل اسم العميلة</button>
         <div data-quick-name-box hidden>
@@ -1293,7 +1332,7 @@ function openQuickOrder(sourceMonth, index) {
       const target = findQuickOrder(salesData, sourceMonth, baseline);
       if (!target) { status.textContent = "تعذر تحديد الطلب؛ حدّثي الصفحة"; return; }
       close();
-      return sendWhatsAppToClient(target.order.client || "", sourceMonth, target.index);
+      return sendWhatsAppToClient(order.client || "", sourceMonth, target.index);
     }
     if (action === "rename") { dialog.querySelector("[data-quick-name-box]").hidden = false; nameInput.focus(); return; }
     if (action === "delete") { confirmBox.hidden = false; confirmBox.querySelector('[data-quick="cancel-delete"]').focus(); return; }
@@ -1304,7 +1343,7 @@ function openQuickOrder(sourceMonth, index) {
 }
 
 function handleQuickOrderRow(event) {
-  const row = event.target.closest("tr.order-quick-row");
+  const row = event.target.closest(".order-quick-row");
   if (!row || event.target.closest("button,input,select,textarea,a,label")) return;
   if (event.type === "keydown") {
     if (event.target !== row || !["Enter", " "].includes(event.key)) return;
@@ -1939,67 +1978,33 @@ function resetSummaryDay() {
     updateUnpaidOrdersCount();
   }
 
-  // دالة خاصة لعرض الطلبات غير المحولة (معدلة بإضافة زر واتساب)
+  // عرض الطلبات غير المحوّلة باستخدام مكوّن سجل الطلبات نفسه.
+  // إجراءات الفاتورة/الدفع/الحذف/واتساب متاحة من نافذة تفاصيل الصف.
   function displayUnpaidOrders(unpaidOrders) {
-    let html = `
-      <div class="table-container noshi-orders-table">
-        <table aria-label="الطلبات غير المحولة">
-          <thead>
-            <tr class="noshi-orders-head">
-              <th class="order-check-head" aria-label="مسدد من عماد"></th>
-              <th class="order-sequence-head">#</th>
-              <th class="order-client-head">العميل</th>
-              <th class="order-date-head">التاريخ</th>
-              <th class="order-amount-head">المبلغ</th>
-              <th class="order-payment-head">الدفع</th>
-            </tr>
-          </thead>
-          <tbody>`;
-
-    unpaidOrders.forEach(({ order, sourceMonth: monthKey, index: originalIndex }, index) => {
-      const orderDate = formatOrderTableDate(order.date);
-      const totalAfter = parseFloat(order.totalAfter);
-      html += `
-        <tr class="payment-transfer-pending order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
-          <td class="order-check-cell">
-            <input type="checkbox" class="checkbox" aria-label="مسدد من عماد"
-              ${order.paidByEmad ? 'checked' : ''}
-              onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
-            >
-          </td>
-          <td class="order-sequence-cell">${index + 1}</td>
-          <td class="client-name order-client-cell">${escapePaymentHtml(order.client || "—")}</td>
-          <td class="order-date-cell"><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
-          <td class="order-amount-cell"><bdi dir="ltr">${totalAfter.toFixed(2)} ريال</bdi></td>
-          <td class="order-payment-cell"><span class="order-payment-label">لم يتم التحويل</span></td>
-        </tr>`;
-    });
-
-    html += `</tbody></table></div>`;
+    let html = renderOrderBoard(unpaidOrders);
 
     const totalUnpaidAmount = unpaidOrders.reduce((sum, { order }) => {
       return sum + parseFloat(order.totalAfter);
     }, 0);
-    
+
     html += `
       <div class="orange-line"></div>
       <section class="order-sales-summary order-sales-summary-unpaid">
-        <h3 class="order-sales-summary-title danger">ملخص المبالغ غير المحولة</h3>
+        <h3 class="order-sales-summary-title danger">ملخص المبالغ غير المحوّلة</h3>
         <div class="order-sales-summary-grid order-sales-summary-grid-two">
           <div class="order-sales-summary-card tone-red centered">
-            <div class="order-sales-summary-label">عدد الطلبات غير المحولة</div>
+            <div class="order-sales-summary-label">عدد الطلبات غير المحوّلة</div>
             <div class="order-sales-summary-value large">${unpaidOrders.length}</div>
           </div>
           <div class="order-sales-summary-card tone-red centered">
-            <div class="order-sales-summary-label">إجمالي المبالغ غير المحولة</div>
+            <div class="order-sales-summary-label">إجمالي المبالغ غير المحوّلة</div>
             <div class="order-sales-summary-value large">${totalUnpaidAmount.toFixed(2)} ريال</div>
           </div>
         </div>
       </section>`;
-    
+
     container.innerHTML = html;
-    
-    // تطبيق حجم الخط بعد عرض الجدول
+
     setTimeout(() => {
       applyFontSizeToTable();
     }, 50);

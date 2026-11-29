@@ -977,155 +977,376 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 @media (max-width: 360px) { .order-quick-header { padding: 13px; } .order-quick-body { padding: 10px; } .order-quick-delivery { flex-wrap: wrap; } }
 
 
-/* NOSHI Model 04 — full-width desktop table + aligned compact iPhone rows */
-.noshi-orders-table {
+/* =========================================================
+   NOSHI ORDER BOARD — independent responsive component
+   Replaces the legacy HTML table renderer on the orders page.
+========================================================= */
+.order-board {
+  --order-board-font-size: 16px;
+  --order-board-columns: 34px 42px minmax(130px, 1.35fr) minmax(140px, 1.2fr) minmax(105px, .9fr) minmax(120px, 1fr);
+  --order-board-gap: 8px;
   width: 100%;
-  overflow: visible;
-  -webkit-overflow-scrolling: touch;
+  display: grid;
+  gap: 8px;
+  direction: rtl;
+  color: #342b27;
 }
-.noshi-orders-table table {
-  width: 100%;
+
+.order-board-header,
+.order-board-row {
+  display: grid;
+  grid-template-columns: var(--order-board-columns);
+  column-gap: var(--order-board-gap);
+  align-items: center;
+  direction: rtl;
   min-width: 0;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0 6px;
-  background: transparent;
-  color: #342b27;
-  font-size: var(--noshi-orders-font-size, 13px);
 }
-.noshi-orders-table thead tr {
-  background: #f0dfcc;
-}
-.noshi-orders-table thead th {
-  padding: 11px 8px;
-  background: #f0dfcc;
-  color: #654b3a;
-  border-top: 1px solid #e3cbb4;
-  border-bottom: 1px solid #e3cbb4;
+
+.order-board-header {
+  min-height: 43px;
+  padding: 9px 12px;
+  border: 1px solid #e5d4c5;
+  border-radius: 10px;
+  background: #f0e1d4;
+  color: #674a38;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 800;
+}
+
+.order-board-heading,
+.order-board-cell {
+  min-width: 0;
+}
+
+.order-board-heading {
   line-height: 1.25;
-  text-align: center;
   white-space: nowrap;
 }
-.noshi-orders-table thead th:first-child { border-radius: 0 9px 9px 0; }
-.noshi-orders-table thead th:last-child { border-radius: 9px 0 0 9px; }
-.noshi-orders-table thead th:nth-child(1) { width: 42px; }
-.noshi-orders-table thead th:nth-child(2) { width: 48px; }
-.noshi-orders-table thead th:nth-child(3) { width: 23%; }
-.noshi-orders-table thead th:nth-child(4) { width: 25%; }
-.noshi-orders-table thead th:nth-child(5) { width: 125px; }
-.noshi-orders-table thead th:nth-child(6) { width: 150px; }
-.noshi-orders-table tbody tr { cursor: pointer; }
-.noshi-orders-table tbody td {
-  padding: 10px 8px;
+
+.order-board-heading-sequence,
+.order-board-heading-date,
+.order-board-heading-amount,
+.order-board-heading-payment {
+  text-align: center;
+}
+
+.order-board-heading-client {
+  text-align: right;
+}
+
+.order-board-list {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.order-board-row {
+  --order-board-surface: #fff;
+  --order-board-edge: #d7c9bd;
+  --order-board-ink: #342b27;
+  min-height: 55px;
+  padding: 8px 12px;
+  border: 1px solid #e7ddd5;
+  border-right: 4px solid var(--order-board-edge);
+  border-radius: 11px;
+  background: var(--order-board-surface);
+  color: var(--order-board-ink);
+  box-shadow: 0 2px 7px rgba(53, 37, 27, .045);
+  cursor: pointer;
+  transition: filter .15s ease, box-shadow .15s ease;
+}
+
+.order-board-row.payment-cash {
+  --order-board-surface: #e8f5e9;
+  --order-board-edge: #78ae82;
+  --order-board-ink: #315d39;
+}
+
+.order-board-row.payment-transfer {
+  --order-board-surface: #e3f2fd;
+  --order-board-edge: #79b8d8;
+  --order-board-ink: #285b78;
+}
+
+.order-board-row.payment-transfer-pending {
+  --order-board-surface: #fff1dc;
+  --order-board-edge: #dfa64e;
+  --order-board-ink: #79501b;
+}
+
+.order-board-row.payment-not-set {
+  --order-board-surface: #ffebee;
+  --order-board-edge: #d98b91;
+  --order-board-ink: #8a343a;
+}
+
+.order-board-row:hover {
+  filter: brightness(.985);
+  box-shadow: 0 3px 10px rgba(53, 37, 27, .075);
+}
+
+.order-board-row:focus-visible {
+  outline: 2px solid #9b6948;
+  outline-offset: 2px;
+}
+
+.order-board-cell {
+  font-size: clamp(11px, var(--order-board-font-size), 18px);
+  line-height: 1.35;
+}
+
+.order-board-paid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-board-paid .checkbox {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #806047;
+  cursor: pointer;
+}
+
+.order-board-sequence {
+  text-align: center;
+  font-size: clamp(12px, var(--order-board-font-size), 17px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #59473a;
+}
+
+.order-board-client {
+  overflow-wrap: anywhere;
+  text-align: right;
+  color: #302722 !important;
+  font-size: clamp(13px, calc(var(--order-board-font-size) + 1px), 19px);
+  font-weight: 900;
+}
+
+.order-board-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  direction: ltr;
+  text-align: center;
+  color: #5d5149;
+  font-size: clamp(10px, calc(var(--order-board-font-size) - 3px), 13px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.order-board-date-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  direction: ltr;
+  white-space: nowrap;
+}
+.order-board-date-period {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+.order-board-date-clock {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.order-board-amount {
+  text-align: center;
   color: #342b27;
-  border-top: 1px solid rgba(86,66,51,.10);
-  border-bottom: 1px solid rgba(86,66,51,.10);
-  text-align: center;
-  vertical-align: middle;
-  font-size: var(--noshi-orders-font-size, 13px);
-  line-height: 1.4;
+  font-size: clamp(11px, var(--order-board-font-size), 16px);
+  font-weight: 900;
   white-space: nowrap;
-  background: #fff;
+  font-variant-numeric: tabular-nums;
 }
-.noshi-orders-table tbody td:first-child { border-right: 4px solid transparent; border-radius: 0 9px 9px 0; }
-.noshi-orders-table tbody td:last-child { border-radius: 9px 0 0 9px; }
-.noshi-orders-table tbody tr.payment-cash td { background: #e8f5e9; }
-.noshi-orders-table tbody tr.payment-cash td:first-child { border-right-color: #78ae82; }
-.noshi-orders-table tbody tr.payment-transfer td { background: #e3f2fd; }
-.noshi-orders-table tbody tr.payment-transfer td:first-child { border-right-color: #79b8d8; }
-.noshi-orders-table tbody tr.payment-transfer-pending td { background: #fff1dc; }
-.noshi-orders-table tbody tr.payment-transfer-pending td:first-child { border-right-color: #dfa64e; }
-.noshi-orders-table tbody tr.payment-not-set td { background: #ffebee; }
-.noshi-orders-table tbody tr.payment-not-set td:first-child { border-right-color: #d98b91; }
-.noshi-orders-table .order-sequence-cell { font-weight: 900; font-variant-numeric: tabular-nums; color: #514239; }
-.noshi-orders-table .order-client-cell { color: #302722 !important; font-size: calc(var(--noshi-orders-font-size, 13px) + 1px); font-weight: 900; text-align: right; white-space: normal; overflow-wrap: anywhere; }
-.noshi-orders-table .order-date-cell bdi { white-space: nowrap; }
-.noshi-orders-table .order-amount-cell { font-weight: 900; }
-.noshi-orders-table .order-payment-label { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 4px 10px; border: 1px solid rgba(80,65,50,.14); border-radius: 7px; background: rgba(255,255,255,.62); color: #514239; font-size: 11px; font-weight: 900; white-space: nowrap; }
-.noshi-orders-table .checkbox { width: 17px; height: 17px; margin: 0; vertical-align: middle; accent-color: #805338; cursor: pointer; }
-.noshi-orders-table .order-quick-row:hover td { filter: brightness(.975); }
-.noshi-orders-table .order-quick-row:focus-visible { outline: 2px solid #9b6948; outline-offset: 1px; }
+
+.order-board-payment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.order-board-payment-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 27px;
+  padding: 4px 9px;
+  border: 1px solid rgba(80, 65, 50, .13);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .68);
+  color: var(--order-board-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
 
 @media (max-width: 760px) {
-  .noshi-orders-table { overflow: visible; }
-  .noshi-orders-table table,
-  .noshi-orders-table thead,
-  .noshi-orders-table tbody { display: block; width: 100%; min-width: 0; }
-  .noshi-orders-table table { border-spacing: 0; }
-  .noshi-orders-table thead { margin-bottom: 5px; }
-  .noshi-orders-table thead tr,
-  .noshi-orders-table tbody tr {
-    display: grid;
-    direction: ltr;
-    grid-template-columns: 22px 25px minmax(0,1fr) auto;
-    grid-template-areas: "amount client sequence check" "payment date sequence check";
-    column-gap: 4px;
-    row-gap: 3px;
-    align-items: center;
+  .order-board {
+    --order-board-columns: 22px 27px minmax(0, 1fr) auto;
+    --order-board-gap: 5px;
+    gap: 7px;
   }
-  .noshi-orders-table thead tr {
+
+  .order-board-header,
+  .order-board-row {
+    grid-template-columns: var(--order-board-columns);
+    grid-template-areas:
+      "paid sequence client amount"
+      "paid sequence date payment";
+    column-gap: var(--order-board-gap);
+    row-gap: 4px;
+  }
+
+  .order-board-header {
     min-height: 48px;
-    padding: 6px 7px;
-    border: 1px solid #e3cbb4;
-    border-radius: 9px;
-    background: #f0dfcc;
-    box-shadow: 0 1px 3px rgba(48,35,27,.04);
+    padding: 7px 9px;
+    font-size: 10px;
   }
-  .noshi-orders-table tbody { display: grid; gap: 6px; }
-  .noshi-orders-table tbody tr {
-    padding: 7px;
-    border: 1px solid rgba(86,66,51,.10);
-    border-radius: 9px;
-    box-shadow: 0 1px 4px rgba(48,35,27,.035);
+
+  .order-board-row {
+    min-height: 62px;
+    padding: 8px 9px;
+    border-radius: 10px;
   }
-  .noshi-orders-table thead th,
-  .noshi-orders-table tbody td {
-    display: block;
-    width: auto !important;
+
+  .order-board-heading,
+  .order-board-cell {
     min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0 !important;
-    direction: rtl;
-    text-align: right;
-    white-space: nowrap;
-    line-height: 1.35;
-    font-size: clamp(9px, var(--noshi-orders-font-size, 13px), 14px);
-    background: transparent;
   }
-  .noshi-orders-table thead th { color: #654b3a; font-size: 10px; font-weight: 900; }
-  .noshi-orders-table th:nth-child(1), .noshi-orders-table td:nth-child(1) { grid-area: check; justify-self: center; align-self: center; }
-  .noshi-orders-table th:nth-child(2), .noshi-orders-table td:nth-child(2) { grid-area: sequence; text-align: center; }
-  .noshi-orders-table th:nth-child(3), .noshi-orders-table td:nth-child(3) { grid-area: client; text-align: right; }
-  .noshi-orders-table th:nth-child(4), .noshi-orders-table td:nth-child(4) { grid-area: date; text-align: right; }
-  .noshi-orders-table th:nth-child(5), .noshi-orders-table td:nth-child(5) { grid-area: amount; justify-self: end; text-align: left; }
-  .noshi-orders-table th:nth-child(6), .noshi-orders-table td:nth-child(6) { grid-area: payment; justify-self: end; text-align: left; }
-  .noshi-orders-table tbody td:first-child { border-right: 0; }
-  .noshi-orders-table .order-sequence-cell { font-size: 11px; }
-  .noshi-orders-table .order-client-cell { font-size: clamp(11px, calc(var(--noshi-orders-font-size, 13px) + 1px), 15px); line-height: 1.35; }
-  .noshi-orders-table .order-date-cell { font-size: 10px; }
-  .noshi-orders-table .order-amount-cell { font-size: 11px; }
-  .noshi-orders-table .order-payment-label { min-height: 22px; padding: 3px 6px; font-size: 9px; }
-  .noshi-orders-table .checkbox { width: 16px; height: 16px; }
-  .noshi-orders-table tbody tr.payment-cash td { background: transparent; }
-  .noshi-orders-table tbody tr.payment-transfer td { background: transparent; }
-  .noshi-orders-table tbody tr.payment-transfer-pending td { background: transparent; }
-  .noshi-orders-table tbody tr.payment-not-set td { background: transparent; }
-  .noshi-orders-table tbody tr.payment-cash { background: #e8f5e9; border-right: 4px solid #78ae82; }
-  .noshi-orders-table tbody tr.payment-transfer { background: #e3f2fd; border-right: 4px solid #79b8d8; }
-  .noshi-orders-table tbody tr.payment-transfer-pending { background: #fff1dc; border-right: 4px solid #dfa64e; }
-  .noshi-orders-table tbody tr.payment-not-set { background: #ffebee; border-right: 4px solid #d98b91; }
+
+  .order-board-heading-paid,
+  .order-board-paid {
+    grid-area: paid;
+  }
+
+  .order-board-heading-sequence,
+  .order-board-sequence {
+    grid-area: sequence;
+    align-self: center;
+    text-align: center;
+  }
+
+  .order-board-heading-client,
+  .order-board-client {
+    grid-area: client;
+    text-align: right;
+  }
+
+  .order-board-heading-date,
+  .order-board-date {
+    grid-area: date;
+    justify-self: start;
+    text-align: right;
+  }
+
+  .order-board-heading-amount,
+  .order-board-amount {
+    grid-area: amount;
+    justify-self: end;
+    text-align: left;
+  }
+
+  .order-board-heading-payment,
+  .order-board-payment {
+    grid-area: payment;
+    justify-self: end;
+    text-align: left;
+  }
+
+  .order-board-paid {
+    align-self: center;
+  }
+
+  .order-board-paid .checkbox {
+    width: 16px;
+    height: 16px;
+  }
+
+  .order-board-client {
+    font-size: clamp(12px, calc(var(--order-board-font-size) - 2px), 15px);
+    line-height: 1.35;
+  }
+
+  .order-board-sequence {
+    font-size: 12px;
+  }
+
+  .order-board-date {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  .order-board-amount {
+    font-size: 12px;
+  }
+
+  .order-board-payment-badge {
+    min-height: 23px;
+    padding: 3px 7px;
+    font-size: 9px;
+  }
 }
-@media (max-width: 390px) {
-  .noshi-orders-table thead tr, .noshi-orders-table tbody tr { grid-template-columns: 19px 21px minmax(0,1fr) auto; column-gap: 3px; row-gap: 3px; }
-  .noshi-orders-table thead tr { padding: 6px; }
-  .noshi-orders-table tbody tr { padding: 6px; }
-  .noshi-orders-table thead th { font-size: 9px; }
-  .noshi-orders-table .order-client-cell { font-size: 11px; }
-  .noshi-orders-table .order-date-cell { font-size: 9px; }
-  .noshi-orders-table .order-amount-cell { font-size: 10px; }
-  .noshi-orders-table .order-payment-label { font-size: 8px; padding: 3px 5px; }
+
+@media (max-width: 380px) {
+  .order-board {
+    --order-board-columns: 20px 23px minmax(0, 1fr) auto;
+    --order-board-gap: 4px;
+  }
+
+  .order-board-header {
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+
+  .order-board-row {
+    padding-inline: 7px;
+  }
+
+  .order-board-client {
+    font-size: 11px;
+  }
+
+  .order-board-date {
+    font-size: 9px;
+  }
+
+  .order-board-amount {
+    font-size: 11px;
+  }
+
+  .order-board-payment-badge {
+    padding-inline: 5px;
+    font-size: 8px;
+  }
+}
+
+/* Keep the quick-action controls reachable after row actions move into the row dialog. */
+.order-quick-overview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.order-board .order-board-client {
+  font-size: clamp(13px, calc(var(--order-board-font-size) + 1px), 19px) !important;
+  padding-top: 0 !important;
+}
+@media (max-width: 760px) {
+  .order-board .order-board-client {
+    font-size: clamp(12px, calc(var(--order-board-font-size) - 2px), 15px) !important;
+  }
+}
+@media (max-width: 380px) {
+  .order-board .order-board-client {
+    font-size: 11px !important;
+  }
 }

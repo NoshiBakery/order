@@ -633,31 +633,55 @@ html[data-theme="dark"] .order-quick-dialog { --quick-bg:#141c25; --quick-panel:
 html[data-theme="dark"] .order-quick-dialog [data-quick="confirm-delete"] { background:#8d4347; border-color:#8d4347; }
 
 
-/* NOSHI Model 04 orders table — dark theme */
-html[data-theme="dark"] .noshi-orders-table thead tr,
-html[data-theme="dark"] .noshi-orders-table thead th { background: #332a24 !important; color: #f1dfcc !important; border-color: #5c493a !important; }
-html[data-theme="dark"] .noshi-orders-table tbody tr.payment-cash td { background: #102c21 !important; color: #e0f6e8 !important; border-color: #24553d !important; }
-html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer td { background: #11283a !important; color: #e0f1ff !important; border-color: #285274 !important; }
-html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer-pending td { background: #342613 !important; color: #ffe7b0 !important; border-color: #6b5123 !important; }
-html[data-theme="dark"] .noshi-orders-table tbody tr.payment-not-set td { background: #34191b !important; color: #ffd9d7 !important; border-color: #6a3437 !important; }
-html[data-theme="dark"] .noshi-orders-table .order-client-cell,
-html[data-theme="dark"] .noshi-orders-table .order-sequence-cell { color: #f4f7fb !important; }
-html[data-theme="dark"] .noshi-orders-table .order-payment-label { background: rgba(10,15,20,.42) !important; color: #f4f7fb !important; border-color: rgba(220,230,240,.18) !important; }
-@media (max-width: 760px) {
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-cash,
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer,
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer-pending,
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-not-set { background: inherit !important; }
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-cash { background: #102c21 !important; border-right-color: #61d79a !important; }
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer { background: #11283a !important; border-right-color: #69b7f2 !important; }
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer-pending { background: #342613 !important; border-right-color: #f2cc68 !important; }
- html[data-theme="dark"] .noshi-orders-table tbody tr.payment-not-set { background: #34191b !important; border-right-color: #ff7d78 !important; }
+/* NOSHI ORDER BOARD — explicit dark-mode surfaces and payment states */
+html[data-theme="dark"] .order-board {
+  color: #f4f0eb;
 }
-@media (max-width: 760px) {
-  html[data-theme="dark"] .noshi-orders-table tbody tr.payment-cash td,
-  html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer td,
-  html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer-pending td,
-  html[data-theme="dark"] .noshi-orders-table tbody tr.payment-not-set td {
-    background: transparent !important;
-  }
+
+html[data-theme="dark"] .order-board-header {
+  background: #303039 !important;
+  border-color: #514750 !important;
+  color: #f2dfcf !important;
+}
+
+html[data-theme="dark"] .order-board-row {
+  border-color: #41404a !important;
+  color: #f4f0eb !important;
+}
+
+html[data-theme="dark"] .order-board-row.payment-cash {
+  --order-board-surface: #172b22;
+  --order-board-edge: #5bb985;
+  --order-board-ink: #e0f5e8;
+}
+
+html[data-theme="dark"] .order-board-row.payment-transfer {
+  --order-board-surface: #172a39;
+  --order-board-edge: #69b7e5;
+  --order-board-ink: #e0f1ff;
+}
+
+html[data-theme="dark"] .order-board-row.payment-transfer-pending {
+  --order-board-surface: #352a19;
+  --order-board-edge: #e0b65b;
+  --order-board-ink: #ffebc1;
+}
+
+html[data-theme="dark"] .order-board-row.payment-not-set {
+  --order-board-surface: #321f23;
+  --order-board-edge: #e18489;
+  --order-board-ink: #ffe2e2;
+}
+
+html[data-theme="dark"] .order-board-sequence,
+html[data-theme="dark"] .order-board-client,
+html[data-theme="dark"] .order-board-date,
+html[data-theme="dark"] .order-board-amount {
+  color: var(--order-board-ink) !important;
+}
+
+html[data-theme="dark"] .order-board-payment-badge {
+  background: rgba(10, 15, 20, .42) !important;
+  border-color: rgba(220, 230, 240, .18) !important;
+  color: var(--order-board-ink) !important;
 }
