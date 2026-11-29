@@ -340,17 +340,28 @@ function sendWhatsAppToClient(clientName, monthKey, orderIndex) {
 
   // دالة لتطبيق حجم الخط على الجدول
   function applyFontSizeToTable() {
+    const compactOrdersTable = document.querySelector('.noshi-orders-table');
     const tableCells = document.querySelectorAll('table td, table th');
     tableCells.forEach(cell => {
-      cell.style.fontSize = currentFontSize + 'px';
+      if (compactOrdersTable && compactOrdersTable.contains(cell)) {
+        cell.style.fontSize = '';
+      } else {
+        cell.style.fontSize = currentFontSize + 'px';
+      }
     });
-    
-    // أيضًا تحديث النصوص الأخرى في الجدول إذا لزم الأمر
+
+    // Keep the saved font preference while allowing responsive CSS sizing.
+    if (compactOrdersTable) {
+      compactOrdersTable.style.setProperty('--noshi-orders-font-size', currentFontSize + 'px');
+    }
+
     const clientNames = document.querySelectorAll('.client-name');
     clientNames.forEach(name => {
-      name.style.fontSize = (currentFontSize + 2) + 'px';
+      name.style.fontSize = compactOrdersTable && compactOrdersTable.contains(name)
+        ? ''
+        : (currentFontSize + 2) + 'px';
     });
-    
+
     const actionButtons = document.querySelectorAll('.action-btn');
     actionButtons.forEach(btn => {
       btn.style.fontSize = (currentFontSize - 2) + 'px';
@@ -479,15 +490,16 @@ if (
   // عرض الطلبات في الجدول
   function displayOrders(monthEntries) {
     let html = `
-      <div class="table-container">
-        <table class="orders-record-table">
+      <div class="table-container noshi-orders-table">
+        <table>
           <thead>
             <tr>
-              <th>العدد</th>
+              <th aria-label="مسدد من عماد"></th>
+              <th>#</th>
               <th>العميل</th>
               <th>التاريخ</th>
               <th>المبلغ</th>
-              <th>الدفع والإجراءات</th>
+              <th>الدفع</th>
             </tr>
           </thead>
           <tbody>`;
@@ -498,42 +510,27 @@ if (
       const totalAfter = parseFloat(order.totalAfter);
       const paymentMethod = order.paymentMethod || "not-set";
       const paymentClass = paymentMethod === "transfer"
-        ? (order.transferred ? "payment-transfer" : "payment-transfer-unpaid")
+        ? (order.transferred ? "payment-transfer" : "payment-transfer-pending")
         : paymentMethod === "cash" ? "payment-cash" : "payment-not-set";
-      
-      let paymentText = paymentMethod === "transfer" ? 
-                       (order.transferred ? "تم التحويل ✅" : "<span class='unpaid-transfer'>لم يتم التحويل ⚠️</span>") : 
-                       paymentMethod === "cash" ? "كاش 💵" : "غير محدد ❗";
+
+      let paymentText = paymentMethod === "transfer"
+        ? (order.transferred ? "تم التحويل" : "لم يتم التحويل")
+        : paymentMethod === "cash" ? "كاش" : "غير محدد";
 
       html += `
         <tr id="order-${displayIndex}" class="${paymentClass} order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
-          <td class="order-number-cell" data-label="العدد">
-            <strong dir="ltr">#${displayIndex + 1}</strong>
-            <label class="emad-paid-control" title="مسدد عماد">
-              <input type="checkbox" class="checkbox" aria-label="مسدد عماد"
-                ${order.paidByEmad ? 'checked' : ''}
-                onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
-              >
-              <span>مسدد عماد</span>
-            </label>
+          <td>
+            <input type="checkbox" class="checkbox"
+              aria-label="مسدد من عماد"
+              ${order.paidByEmad ? 'checked' : ''}
+              onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
+            >
           </td>
-          <td class="client-name" data-label="العميل">${escapePaymentHtml(order.client || "—")}</td>
-          <td class="order-date-cell" data-label="التاريخ"><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
-          <td class="order-amount-cell" data-label="المبلغ">${totalAfter.toFixed(2)} ريال</td>
-          <td class="order-payment-actions-cell" data-label="الدفع والإجراءات">
-            <div class="order-payment-cell">${paymentText}</div>
-            <div class="action-buttons">
-              <button class="action-btn details-btn" onclick="playSound('clickSound'); showDetails('${monthKey}', ${originalIndex}, event)">
-                عرض الفاتورة
-              </button>
-              <button class="action-btn edit-btn" onclick="editPaymentMethod('${monthKey}', ${originalIndex}, event)">
-                 تعديل الدفع
-              </button>
-              <button class="action-btn delete-btn" onclick="playSound('deleteSound'); deleteOrder('${monthKey}', ${originalIndex}, event)">
-                حذف الطلب
-              </button>
-            </div>
-          </td>
+          <td class="order-sequence">${displayIndex + 1}</td>
+          <td class="client-name">${escapePaymentHtml(order.client || "—")}</td>
+          <td><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
+          <td><bdi dir="ltr">${totalAfter.toFixed(2)} ريال</bdi></td>
+          <td><span class="order-payment-label">${paymentText}</span></td>
         </tr>`;
     });
 
@@ -1951,14 +1948,16 @@ function resetSummaryDay() {
   function displayUnpaidOrders(unpaidOrders) {
     let html = `
       <div class="table-container">
-        <table class="orders-record-table">
+        <table>
           <thead>
             <tr>
-              <th>العدد</th>
-              <th>العميل</th>
+              <th>✔️</th>
+              <th>#</th>
               <th>التاريخ</th>
+              <th>العميل</th>
               <th>المبلغ</th>
-              <th>الدفع والإجراءات</th>
+              <th>طريقة الدفع</th>
+              <th>الإجراءات</th>
             </tr>
           </thead>
           <tbody>`;
@@ -1968,22 +1967,19 @@ function resetSummaryDay() {
       const totalAfter = parseFloat(order.totalAfter);
       
       html += `
-        <tr class="payment-transfer-unpaid order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
-          <td class="order-number-cell" data-label="العدد">
-            <strong dir="ltr">#${index + 1}</strong>
-            <label class="emad-paid-control" title="مسدد عماد">
-              <input type="checkbox" class="checkbox" aria-label="مسدد عماد"
-                ${order.paidByEmad ? 'checked' : ''}
-                onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
-              >
-              <span>مسدد عماد</span>
-            </label>
+        <tr class="payment-not-set order-quick-row" data-order-month="${escapePaymentHtml(monthKey)}" data-order-index="${originalIndex}" tabindex="0">
+          <td>
+            <input type="checkbox" class="checkbox" 
+              ${order.paidByEmad ? 'checked' : ''}
+              onchange="updatePaymentStatus('${monthKey}', ${originalIndex}, this.checked, event)"
+            >
           </td>
-          <td class="client-name" data-label="العميل">${escapePaymentHtml(order.client || "—")}</td>
-          <td class="order-date-cell" data-label="التاريخ"><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
-          <td class="order-amount-cell" data-label="المبلغ">${totalAfter.toFixed(2)} ريال</td>
-          <td class="order-payment-actions-cell" data-label="الدفع والإجراءات">
-            <div class="order-payment-cell"><span class='unpaid-transfer'>لم يتم التحويل ⚠️</span></div>
+          <td>${index + 1}</td>
+          <td><bdi dir="ltr">${escapePaymentHtml(orderDate)}</bdi></td>
+          <td class="client-name">${escapePaymentHtml(order.client || "—")}</td>
+          <td>${totalAfter.toFixed(2)} ريال</td>
+          <td><span class='unpaid-transfer'>لم يتم التحويل ⚠️</span></td>
+          <td>
             <div class="action-buttons">
               <button class="action-btn details-btn" onclick="playSound('clickSound'); showDetails('${monthKey}', ${originalIndex}, event)">
                 عرض الفاتورة

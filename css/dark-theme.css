@@ -633,49 +633,40 @@ html[data-theme="dark"] .order-quick-dialog { --quick-bg:#141c25; --quick-panel:
 html[data-theme="dark"] .order-quick-dialog [data-quick="confirm-delete"] { background:#8d4347; border-color:#8d4347; }
 
 
-/* سجل الطلبات: الحفاظ على دلالة ألوان الدفع في الوضع الداكن */
-html[data-theme="dark"] .orders-record-table tr.payment-transfer > td {
-  background: #183347 !important;
-  color: #d9efff !important;
+/* NOSHI compact orders table — preserve payment state colors in dark mode */
+html[data-theme="dark"] .noshi-orders-table th {
+  color: #c2b7ad !important;
 }
-html[data-theme="dark"] .orders-record-table tr.payment-transfer-unpaid > td {
-  background: #49351f !important;
-  color: #ffedcf !important;
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-cash td {
+  background: #102c21 !important;
+  color: #e0f6e8 !important;
+  border-color: #24553d !important;
 }
-html[data-theme="dark"] .orders-record-table tr.payment-transfer-unpaid .unpaid-transfer {
-  color: #ffd08a !important;
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer td {
+  background: #11283a !important;
+  color: #e0f1ff !important;
+  border-color: #285274 !important;
 }
-html[data-theme="dark"] .orders-record-table tr.payment-cash > td {
-  background: #1d3a2b !important;
-  color: #dcf7e5 !important;
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer-pending td {
+  background: #342613 !important;
+  color: #ffe7b0 !important;
+  border-color: #6b5123 !important;
 }
-html[data-theme="dark"] .orders-record-table tr.payment-not-set > td {
-  background: #442629 !important;
-  color: #ffe0e0 !important;
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-not-set td {
+  background: #34191b !important;
+  color: #ffd9d7 !important;
+  border-color: #6a3437 !important;
 }
-html[data-theme="dark"] .orders-record-table .order-amount-cell,
-html[data-theme="dark"] .orders-record-table .client-name {
-  color: inherit !important;
+html[data-theme="dark"] .noshi-orders-table .client-name,
+html[data-theme="dark"] .noshi-orders-table .order-sequence {
+  color: #f4f7fb !important;
 }
-
-
-/* سجل الطلبات: بطاقات الجوال في الوضع الداكن */
-html[data-theme="dark"] .orders-record-table tbody td::before { color: #c7b7a8; }
-html[data-theme="dark"] .orders-record-table tbody tr { border-color: rgba(255,255,255,.12); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
-html[data-theme="dark"] .orders-record-table tbody td { border-bottom-color: rgba(255,255,255,.10); }
-html[data-theme="dark"] .orders-record-table .emad-paid-control { color: inherit; }
-
-
-/* سجل الطلبات على الهاتف: تباين واضح للنصوص داخل البطاقات في الوضع الداكن */
-html[data-theme="dark"] .orders-record-table tbody td.client-name,
-html[data-theme="dark"] .orders-record-table .order-number-cell > strong,
-html[data-theme="dark"] .orders-record-table .emad-paid-control {
-  color: #f3f6fa !important;
+html[data-theme="dark"] .noshi-orders-table .order-payment-label {
+  background: rgba(10, 15, 20, .38) !important;
+  color: #f4f7fb !important;
+  border-color: rgba(220, 230, 240, .18) !important;
 }
-html[data-theme="dark"] .orders-record-table tbody td::before {
-  color: #c0cbd6 !important;
-}
-html[data-theme="dark"] .orders-record-table .order-payment-cell {
-  background: rgba(12, 19, 27, .48);
-  color: #f1f5f9;
-}
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-cash td:first-child { border-right-color: #61d79a !important; }
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer td:first-child { border-right-color: #69b7f2 !important; }
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-transfer-pending td:first-child { border-right-color: #f2cc68 !important; }
+html[data-theme="dark"] .noshi-orders-table tbody tr.payment-not-set td:first-child { border-right-color: #ff7d78 !important; }
