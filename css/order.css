@@ -962,8 +962,8 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
-  padding: 15px 18px;
+  gap: 9px;
+  padding: 11px 15px;
   background: linear-gradient(135deg, #e67e22, #d35400);
   color: #fff;
   border-radius: 15px 15px 0 0;
@@ -971,36 +971,36 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 .order-quick-dialog .nm-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: .78rem;
+  gap: 5px;
+  font-size: .74rem;
   font-weight: 800;
   color: #ffe8d1;
 }
 .order-quick-dialog .nm-title {
-  margin: 4px 0;
+  margin: 2px 0;
   color: #fff;
   font-family: 'Tajawal', 'Cairo', sans-serif;
-  font-size: 1.32rem;
+  font-size: 1.22rem;
   font-weight: 900;
-  line-height: 1.3;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .order-quick-dialog .nm-date {
   display: inline-block;
   color: #ffe8d1;
-  font-size: .8rem;
+  font-size: .74rem;
 }
 .order-quick-dialog .nm-close {
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
-  flex: 0 0 36px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
   padding: 0;
   border: 1px solid #fff8f0;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #fff8f0;
   color: #d35400;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
@@ -1013,56 +1013,56 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 
 .order-quick-dialog .nm-body {
   display: grid;
-  gap: 11px;
-  padding: 14px;
+  gap: 7px;
+  padding: 10px;
 }
 .order-quick-dialog .nm-overview {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
   background: var(--nm-soft);
   border: 1px solid var(--nm-border);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 10px;
+  padding: 9px;
 }
 .order-quick-dialog .nm-total-label {
   display: block;
   color: var(--nm-muted);
-  font-size: .76rem;
+  font-size: .72rem;
   font-weight: 700;
 }
 .order-quick-dialog .nm-total-value {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
   color: var(--nm-text);
-  font-size: 1.28rem;
+  font-size: 1.16rem;
   font-weight: 900;
 }
 .order-quick-dialog .nm-quick-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 .order-quick-dialog .nm-btn {
-  min-height: 40px;
-  padding: 7px 13px;
+  min-height: 36px;
+  padding: 5px 10px;
   border: 1px solid #e8cdb7;
-  border-radius: 10px;
+  border-radius: 9px;
   background: #fff8f0;
   color: #342b27;
   font: inherit;
-  font-size: .82rem;
+  font-size: .78rem;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.3;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   transition: transform .2s ease, background .2s ease, border-color .2s ease;
   box-shadow: none;
   text-transform: none;
@@ -1107,43 +1107,43 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 
 .order-quick-dialog .nm-section {
   display: grid;
-  gap: 9px;
+  gap: 6px;
   background: var(--nm-panel);
   border: 1px solid var(--nm-border);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 10px;
+  padding: 9px 10px;
 }
 .order-quick-dialog .nm-section-title {
   margin: 0;
   color: var(--nm-text);
-  font-size: .92rem;
+  font-size: .86rem;
   font-weight: 900;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 .order-quick-dialog .nm-name-box {
   display: grid;
-  gap: 8px;
-  padding-top: 6px;
+  gap: 6px;
+  padding-top: 2px;
 }
 .order-quick-dialog .nm-label {
   color: var(--nm-text);
-  font-size: .8rem;
+  font-size: .78rem;
   font-weight: 800;
 }
 .order-quick-dialog .nm-hint {
   color: var(--nm-muted);
-  font-size: .74rem;
-  line-height: 1.45;
+  font-size: .7rem;
+  line-height: 1.35;
 }
 .order-quick-dialog .nm-input,
 .order-quick-dialog .nm-select {
   width: 100%;
-  min-height: 42px;
-  padding: 8px 12px;
+  min-height: 38px;
+  padding: 6px 10px;
   border: 1.5px solid #e8cdb7;
-  border-radius: 10px;
+  border-radius: 9px;
   outline: none;
   background: #fff;
   color: #342b27;
@@ -1161,7 +1161,7 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 .order-quick-dialog .nm-payment-row .nm-select {
   flex: 1;
@@ -1170,15 +1170,15 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
 .order-quick-dialog .nm-check {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   color: var(--nm-text);
-  font-size: .84rem;
+  font-size: .8rem;
   font-weight: 700;
   cursor: pointer;
 }
 .order-quick-dialog .nm-check input {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   margin: 0;
   accent-color: #27ae60;
   cursor: pointer;
@@ -1187,60 +1187,63 @@ html[data-theme="dark"] .noshi-delete-actions #cancelBtn{background:#344255;colo
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .order-quick-dialog .nm-delivery-row + .nm-delivery-row {
   border-top: 1px solid var(--nm-border);
-  padding-top: 9px;
+  padding-top: 7px;
 }
 .order-quick-dialog .nm-delivery-info {
   display: grid;
   gap: 2px;
   color: var(--nm-text);
-  font-size: .86rem;
+  font-size: .8rem;
   font-weight: 800;
 }
 .order-quick-dialog .nm-delivery-info small {
   color: var(--nm-muted);
-  font-size: .76rem;
+  font-size: .72rem;
   font-weight: 700;
 }
 .order-quick-dialog .nm-danger-zone {
   display: grid;
-  gap: 8px;
+  gap: 5px;
 }
 .order-quick-dialog .nm-confirm-box {
   display: grid;
-  gap: 8px;
-  padding: 11px;
+  gap: 6px;
+  padding: 8px;
   border: 1px solid #ef9a9a;
-  border-radius: 11px;
+  border-radius: 10px;
   background: #ffebee;
 }
 .order-quick-dialog .nm-confirm-box p {
   margin: 0;
   color: var(--nm-text);
-  font-size: .82rem;
+  font-size: .78rem;
   font-weight: 700;
 }
 .order-quick-dialog .nm-confirm-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 6px;
 }
 .order-quick-dialog .nm-status {
   min-height: 1.2em;
   margin: 0;
   color: var(--nm-muted);
-  font-size: .82rem;
+  font-size: .76rem;
   font-weight: 800;
 }
 .order-quick-dialog .nm-status:empty { display: none; }
 
 @media (max-width: 420px) {
-  .order-quick-dialog .nm-header { padding: 13px; }
-  .order-quick-dialog .nm-body { padding: 10px; }
+  .order-quick-dialog .nm-header { padding: 10px 12px; }
+  .order-quick-dialog .nm-body { gap: 6px; padding: 8px; }
+  .order-quick-dialog .nm-btn { min-height: 40px; }
+  .order-quick-dialog .nm-input,
+  .order-quick-dialog .nm-select { min-height: 40px; }
   .order-quick-dialog .nm-quick-actions { width: 100%; }
   .order-quick-dialog .nm-quick-actions .nm-btn { flex: 1 1 auto; }
   .order-quick-dialog .nm-delivery-row { align-items: flex-start; }
