@@ -1180,50 +1180,83 @@ function openQuickOrder(sourceMonth, index) {
   dialog.className = "order-quick-dialog";
   dialog.setAttribute("aria-labelledby", "orderQuickTitle");
   dialog.innerHTML = `
-    <header class="order-quick-header">
-      <div><span class="order-quick-kicker">🧁 NOSHI · الطلب <bdi dir="ltr">#${esc(number)}</bdi></span>
-      <h2 id="orderQuickTitle">${esc(order.client || "عميلة غير محددة")}</h2>
-      <span><bdi dir="ltr">${esc(formatOrderTableDate(order.date))}</bdi></span></div>
-      <button type="button" data-quick="close" class="order-quick-close" aria-label="إغلاق">×</button>
+    <header class="nm-header">
+      <div>
+        <span class="nm-kicker">🧁 NOSHI · الطلب <bdi dir="ltr">#${esc(number)}</bdi></span>
+        <h2 class="nm-title" id="orderQuickTitle">${esc(order.client || "عميلة غير محددة")}</h2>
+        <span class="nm-date"><bdi dir="ltr">${esc(formatOrderTableDate(order.date))}</bdi></span>
+      </div>
+      <button type="button" class="nm-close" data-quick="close" aria-label="إغلاق">×</button>
     </header>
-    <div class="order-quick-body">
-      <div class="order-quick-overview">
-        <div><small>إجمالي الطلب</small><strong class="order-quick-price" dir="ltr" data-noshi-display-skip><span>ر.س</span><span>${esc(Number(order.totalAfter || 0).toFixed(2))}</span></strong></div>
-        <div class="order-quick-overview-actions">
-          <button type="button" data-quick="invoice">🧾 الفاتورة</button>
-          ${needsTransferReminder ? '<button type="button" data-quick="whatsapp">📱 واتساب</button>' : ""}
+    <div class="nm-body">
+      <div class="nm-overview">
+        <div>
+          <span class="nm-total-label">إجمالي الطلب</span>
+          <strong class="nm-total-value" dir="ltr" data-noshi-display-skip><span>ر.س</span><span>${esc(Number(order.totalAfter || 0).toFixed(2))}</span></strong>
+        </div>
+        <div class="nm-quick-actions">
+          <button type="button" class="nm-btn" data-quick="invoice">🧾 الفاتورة</button>
+          <button type="button" class="nm-btn nm-btn-edit" data-quick="edit">✏️ تعديل الطلب</button>
+          ${needsTransferReminder ? '<button type="button" class="nm-btn nm-btn-whatsapp" data-quick="whatsapp">📱 واتساب</button>' : ""}
         </div>
       </div>
-      <section class="order-quick-section">
-        <button type="button" data-quick="rename">👤 تعديل اسم العميلة</button>
-        <div data-quick-name-box hidden>
-          <label for="orderQuickName">اسم العميلة في سجل العملاء</label>
-          <input id="orderQuickName" type="text" value="${esc(order.client || "")}">
-          <small>يغيّر الاسم في ملف العميلة وجميع طلباتها المرتبطة. لا يدمج عميلتين.</small>
-          <button type="button" data-quick="save-name">حفظ الاسم</button>
+
+      <section class="nm-section">
+        <button type="button" class="nm-btn" data-quick="rename" style="justify-content:flex-start;">👤 تعديل اسم العميلة</button>
+        <div class="nm-name-box" data-quick-name-box hidden>
+          <label class="nm-label" for="orderQuickName">اسم العميلة في سجل العملاء</label>
+          <input class="nm-input" id="orderQuickName" type="text" value="${esc(order.client || "")}">
+          <span class="nm-hint">يغيّر الاسم في ملف العميلة وجميع طلباتها المرتبطة. لا يدمج عميلتين.</span>
+          <button type="button" class="nm-btn nm-btn-primary" data-quick="save-name">حفظ الاسم</button>
         </div>
       </section>
-      <section class="order-quick-section">
-        <h3>💳 الدفع</h3>
-        <div class="order-quick-payment-row"><label for="orderQuickPayment">طريقة الدفع</label>
-        <select id="orderQuickPayment"><option value="cash">كاش</option><option value="transfer">تحويل</option><option value="not-set">غير محدد</option></select></div>
-        <label class="order-quick-check" data-quick-transfer><input id="orderQuickTransferred" type="checkbox" ${order.transferred ? "checked" : ""}> تم التحويل من العميلة</label>
-        <button type="button" data-quick="save-payment">حفظ الدفع</button>
+
+      <section class="nm-section">
+        <h3 class="nm-section-title">💳 الدفع</h3>
+        <div class="nm-payment-row">
+          <label class="nm-label" for="orderQuickPayment">طريقة الدفع</label>
+          <select class="nm-select" id="orderQuickPayment">
+            <option value="cash">كاش</option>
+            <option value="transfer">تحويل</option>
+            <option value="not-set">غير محدد</option>
+          </select>
+        </div>
+        <label class="nm-check" data-quick-transfer>
+          <input type="checkbox" id="orderQuickTransferred" ${order.transferred ? "checked" : ""}>
+          <span>تم التحويل من العميلة</span>
+        </label>
+        <button type="button" class="nm-btn nm-btn-primary" data-quick="save-payment">حفظ الدفع</button>
       </section>
-      <section class="order-quick-section">
-        <h3>🚚 التسليم</h3>
-        ${(slots.length ? slots : [order]).map((slot, i) => `<div class="order-quick-delivery"><span>${slots.length > 1 ? `التسليم ${i + 1} · ` : ""}${slot.delivered ? "تم التسليم" : "لم يتم التسليم"}<small><bdi dir="ltr">${esc(formatOrderTableDate(slot.deliveryDate))}</bdi></small></span><button type="button" data-quick="delivery" data-slot="${slots.length ? i : -1}">${slot.delivered ? "إلغاء التسليم" : "تسليم الطلب"}</button></div>`).join("")}
+
+      <section class="nm-section">
+        <h3 class="nm-section-title">🚚 التسليم</h3>
+        ${(slots.length ? slots : [order]).map((slot, i) => `
+          <div class="nm-delivery-row">
+            <div class="nm-delivery-info">
+              <span>${slots.length > 1 ? `التسليم ${i + 1} · ` : ""}${slot.delivered ? "تم التسليم" : "لم يتم التسليم"}</span>
+              <small><bdi dir="ltr">${esc(formatOrderTableDate(slot.deliveryDate))}</bdi></small>
+            </div>
+            <button type="button" class="nm-btn" data-quick="delivery" data-slot="${slots.length ? i : -1}">${slot.delivered ? "إلغاء التسليم" : "تسليم الطلب"}</button>
+          </div>
+        `).join("")}
       </section>
-      <div class="order-quick-section order-quick-danger">
-        <button type="button" data-quick="delete">🗑️ حذف الطلب</button>
-        <div data-quick-confirm hidden><p>تأكيد حذف طلب ${esc(order.client || "العميلة")}؟ لا يمكن التراجع.</p><div class="order-quick-actions"><button type="button" data-quick="cancel-delete">إلغاء</button><button type="button" data-quick="confirm-delete">تأكيد الحذف</button></div></div>
+
+      <div class="nm-danger-zone">
+        <button type="button" class="nm-btn nm-btn-danger" data-quick="delete">🗑️ حذف الطلب</button>
+        <div class="nm-confirm-box" data-quick-confirm hidden>
+          <p>تأكيد حذف طلب ${esc(order.client || "العميلة")}؟ لا يمكن التراجع.</p>
+          <div class="nm-confirm-actions">
+            <button type="button" class="nm-btn" data-quick="cancel-delete">إلغاء</button>
+            <button type="button" class="nm-btn nm-btn-danger-solid" data-quick="confirm-delete">تأكيد الحذف</button>
+          </div>
+        </div>
       </div>
-      <p class="order-quick-status" role="status" aria-live="polite"></p>
+      <p class="nm-status" role="status" aria-live="polite"></p>
     </div>`;
   document.body.appendChild(dialog);
   const payment = dialog.querySelector("#orderQuickPayment");
   const transferred = dialog.querySelector("#orderQuickTransferred");
-  const status = dialog.querySelector(".order-quick-status");
+  const status = dialog.querySelector(".nm-status");
   const nameInput = dialog.querySelector("#orderQuickName");
   const confirmBox = dialog.querySelector("[data-quick-confirm]");
   payment.value = method;
@@ -1328,6 +1361,16 @@ function openQuickOrder(sourceMonth, index) {
       if (!target) { status.textContent = "تعذر تحديد الطلب؛ حدّثي الصفحة"; return; }
       close();
       return showDetails(sourceMonth, target.index, event);
+    }
+    if (action === "edit") {
+      const target = findQuickOrder(salesData, sourceMonth, baseline);
+      if (!target) { status.textContent = "تعذر تحديد الطلب؛ حدّثي الصفحة"; return; }
+      if (typeof window.editInvoice !== "function") {
+        status.textContent = "تعذر فتح تعديل الطلب";
+        return;
+      }
+      close();
+      return window.editInvoice(sourceMonth, target.index, { preventDefault() {} });
     }
     if (action === "whatsapp") {
       const target = findQuickOrder(salesData, sourceMonth, baseline);

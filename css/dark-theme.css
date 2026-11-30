@@ -628,9 +628,40 @@ html[data-theme="dark"] .order-sales-summary-card.tone-purple .order-sales-summa
   color:#d5a4ee!important;
 }
 
-/* Order quick actions */
-html[data-theme="dark"] .order-quick-dialog { --quick-bg:#141c25; --quick-panel:#19232e; --quick-text:#f4f0eb; --quick-muted:#c0b5aa; --quick-border:#36434e; --quick-accent:#805338; --quick-soft:#292724; --quick-danger:#e2a1a1; }
-html[data-theme="dark"] .order-quick-dialog [data-quick="confirm-delete"] { background:#8d4347; border-color:#8d4347; }
+/* Order quick actions — attached NOSHI modal design */
+html[data-theme="dark"] .order-quick-dialog {
+  --nm-bg:#141c25;
+  --nm-panel:#19232e;
+  --nm-text:#f4f0eb;
+  --nm-muted:#c0b5aa;
+  --nm-border:#36434e;
+  --nm-soft:#292724;
+  box-shadow:0 16px 52px #0008;
+}
+html[data-theme="dark"] .order-quick-dialog .nm-input,
+html[data-theme="dark"] .order-quick-dialog .nm-select {
+  background:#141c25;
+  color:#f4f0eb;
+  border-color:#46545f;
+}
+html[data-theme="dark"] .order-quick-dialog .nm-btn:not(.nm-btn-edit):not(.nm-btn-primary):not(.nm-btn-whatsapp):not(.nm-btn-danger):not(.nm-btn-danger-solid) {
+  background:#202c37;
+  color:#f4f0eb;
+  border-color:#46545f;
+}
+html[data-theme="dark"] .order-quick-dialog .nm-btn-primary {
+  background:#247a4b;
+  border-color:#247a4b;
+}
+html[data-theme="dark"] .order-quick-dialog .nm-btn-danger,
+html[data-theme="dark"] .order-quick-dialog .nm-btn-danger-solid {
+  background:#8d4347;
+  border-color:#8d4347;
+}
+html[data-theme="dark"] .order-quick-dialog .nm-confirm-box {
+  background:#3b202a;
+  border-color:#88464f;
+}
 
 
 /* NOSHI ORDER BOARD — explicit dark-mode surfaces and payment states */
@@ -663,9 +694,9 @@ html[data-theme="dark"] .order-board-row.payment-transfer {
 }
 
 html[data-theme="dark"] .order-board-row.payment-transfer-pending {
-  --order-board-surface: #352a19;
-  --order-board-edge: #e0b65b;
-  --order-board-ink: #ffebc1;
+  --order-board-surface: #3a202a;
+  --order-board-edge: #e77e90;
+  --order-board-ink: #ffe0e5;
 }
 
 html[data-theme="dark"] .order-board-row.payment-not-set {
