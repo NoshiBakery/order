@@ -190,12 +190,13 @@ let phraseStripQuantity = 0;
 let autoUpdateEnabled = true;
   let showingOnlyUnpaidMonthly = false;
   
-  const PHRASE_STRIP_NAME = "شريط عبارة";
+  // الكرت يُحاسب مثل الشريط تمامًا: لعماد، وخارج الخصم العام.
+  const PHRASE_STRIP_NAMES = new Set(["شريط عبارة", "كرت رسالة"]);
 
 function isPhraseStripItem(item) {
-  return String(
+  return PHRASE_STRIP_NAMES.has(String(
     item && item.name ? item.name : ""
-  ).trim() === PHRASE_STRIP_NAME;
+  ).trim());
 }
 
 function getPhraseStripInfo(order) {
@@ -597,7 +598,7 @@ if (
           </div>
 
           <div class="order-sales-summary-card tone-purple order-sales-summary-ribbon">
-            <div class="order-sales-summary-label">🎀 مبالغ الشريط — عماد</div>
+            <div class="order-sales-summary-label">🎀 مبالغ الشريط والكرت — عماد</div>
             <div class="order-sales-summary-value">${phraseStripAmount.toFixed(2)} ريال</div>
             <div class="order-sales-summary-meta">العدد: ${phraseStripQuantity}</div>
           </div>
@@ -2142,7 +2143,7 @@ function computeTodayDeliverySummary(selectedDate) {
       if (name === 'مندوب') { totalDeliveryCost += line; return; }
       var itemDiscount = Math.max(0, Math.min(100, parseFloat(item.discount) || 0));
       var lineAfter = line * (1 - itemDiscount / 100);
-      if (name === PHRASE_STRIP_NAME) { phrase += lineAfter; return; }
+      if (PHRASE_STRIP_NAMES.has(name)) { phrase += lineAfter; return; }
       before += line;
       if (name !== 'صحن تقديم') lineAfter *= (1 - generalDiscount / 100);
       after += lineAfter;
@@ -2251,7 +2252,7 @@ function updateTodayDeliverySummaryUI() {
       <div>
         المستثنى من الحساب:
         المندوب ${s.deliveryCost} ريال
-        — الشريط ${s.phraseStrip} ريال
+        — الشريط والكرت ${s.phraseStrip} ريال
       </div>
 
       <div style="
@@ -2719,7 +2720,7 @@ function buildBulkPayMessage(mode, summary) {
           font-size:0.82rem;
           font-weight:900;
         ">
-          🎀 مبالغ الشريط — عماد
+          🎀 مبالغ الشريط والكرت — عماد
         </div>
 
         <div style="

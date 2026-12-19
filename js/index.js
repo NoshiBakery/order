@@ -47,6 +47,7 @@
     {name: "مندوب", price: 10, img:"images/thumbs/delivery.webp"},	    
 	{name: "مندوب", price: 25, img:"images/thumbs/delivery.webp"},
 	{name: "شريط عبارة", price: 5, img: "images/thumbs/phrase.webp"},
+	{name: "كرت رسالة", price: 5, img: "images/thumbs/card.webp"},
     {name: "تكلفة إضافية", price: 5, img: "images/thumbs/extra.webp"}
   ];
   // البيانات الأساسية
@@ -1184,6 +1185,7 @@ function clearGlobalNote() {
       item.originalName !== "مندوب" && 
       item.originalName !== "صحن تقديم" &&
       item.originalName !== "شريط عبارة" &&
+      item.originalName !== "كرت رسالة" &&
       !item.notesLocked && 
       item.notes === lastGlobalNoteApplied
     ) {
@@ -1205,7 +1207,7 @@ function clearGlobalNote() {
 function applyGlobalNoteToCart() {
   // نطبقها على كل المنتجات ما عدا "مندوب" و "صحن تقديم"
   cart.forEach(item => {
-    if (item.originalName === "مندوب" || item.originalName === "صحن تقديم" || item.originalName === "شريط عبارة") return;
+    if (item.originalName === "مندوب" || item.originalName === "صحن تقديم" || item.originalName === "شريط عبارة" || item.originalName === "كرت رسالة") return;
 
     // إذا المنتج عليه ملاحظة خاصة (من التعديل اليدوي) ما نلمسه
     if (item.notesLocked) return;
@@ -1764,7 +1766,7 @@ const productImageMap = (() => {
 
 function isGeneralDiscountExcluded(item) {
   const name = String(item?.originalName || item?.name || "").trim();
-  return name === "مندوب" || name === "صحن تقديم" || name === "شريط عبارة";
+  return name === "مندوب" || name === "صحن تقديم" || name === "شريط عبارة" || name === "كرت رسالة";
 }
 
 function clampDiscountPercent(value) {
@@ -1836,6 +1838,7 @@ function couponItemExcluded(item) {
     "صحن التقديم",
     "شريط عبارة",
     "شريط العبارة",
+    "كرت رسالة",
     "مندوب"
   ].includes(name);
 }

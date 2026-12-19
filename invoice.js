@@ -6,7 +6,7 @@
 (function () {
   "use strict";
 
-  const EXCLUDED_GENERAL = new Set(["مندوب", "صحن تقديم", "شريط عبارة"]);
+  const EXCLUDED_GENERAL = new Set(["مندوب", "صحن تقديم", "شريط عبارة", "كرت رسالة"]);
 
   function esc(v) {
     return String(v ?? "")

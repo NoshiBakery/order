@@ -4,12 +4,13 @@
    REFACTOR RULE: extracted in the SAME parser position.
    No business logic, storage key, or execution order changed.
 ========================================================= */
-const PHRASE_STRIP_NAME = "شريط عبارة";
+// الكرت يُحاسب مثل الشريط تمامًا: يظهر في الجدول ولا يدخل في الإجمالي.
+const PHRASE_STRIP_NAMES = ["شريط عبارة", "كرت رسالة"];
 
   function isPhraseStripItem(item) {
-    return String(
+    return PHRASE_STRIP_NAMES.includes(String(
       item && item.name ? item.name : ""
-    ).trim() === PHRASE_STRIP_NAME;
+    ).trim());
   }
     document.addEventListener("DOMContentLoaded",async function () {
       const filterButtons = document.querySelectorAll('.filter-btn');
@@ -422,7 +423,7 @@ const PHRASE_STRIP_NAME = "شريط عبارة";
           const product = products[i];
 if (
   product !== "صحن تقديم" &&
-  product !== PHRASE_STRIP_NAME
+  !PHRASE_STRIP_NAMES.includes(product)
 ) {
   topProducts.push(product);
   topProductsCount++;
@@ -434,20 +435,18 @@ const productsToDisplay = [];
 products.forEach(product => {
   if (
     product !== "صحن تقديم" &&
-    product !== PHRASE_STRIP_NAME
+    !PHRASE_STRIP_NAMES.includes(product)
   ) {
     productsToDisplay.push(product);
   }
 });
 
 /*
-  نضع الشريط قبل صحن التقديم مباشرة.
+  نضع الشريط ثم الكرت قبل صحن التقديم مباشرة.
 */
-if (products.includes(PHRASE_STRIP_NAME)) {
-  productsToDisplay.push(
-    PHRASE_STRIP_NAME
-  );
-}
+productsToDisplay.push(
+  ...PHRASE_STRIP_NAMES.filter(name => products.includes(name))
+);
 
 if (products.includes("صحن تقديم")) {
   productsToDisplay.push(
@@ -461,7 +460,7 @@ const isServingDish =
   product === "صحن تقديم";
 
 const isPhraseStrip =
-  product === PHRASE_STRIP_NAME;
+  PHRASE_STRIP_NAMES.includes(product);
 
 const isTopProduct =
   topProducts.includes(product);
