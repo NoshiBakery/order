@@ -9,8 +9,8 @@
 <title>البيانات والنسخ - نوشي</title>
   <style id="noshi-auth-cloak">
 body{visibility:hidden!important}
-html{background:#f6f1ec!important;min-height:100%;color-scheme:light}
-html::before{content:"🔐  جاري التحقق من الجلسة…\A\Aانتظر لحظات";white-space:pre-line;visibility:visible!important;position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#f6f1ec;color:#3b302c;font:800 16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+html{background:#eef3f8!important;min-height:100%;color-scheme:light}
+html::before{content:"🔐  جاري التحقق من الجلسة…\A\Aانتظر لحظات";white-space:pre-line;visibility:visible!important;position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#eef3f8;color:#3b302c;font:800 16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
 html[data-auth-state="slow"]::before{content:"⏳  التحقق أخذ وقتًا أطول من المعتاد…\A\Aلا تغلق التطبيق، نحاول إكمال الاتصال"}
 html[data-auth-state="error"]::before{content:"⚠️  تعذر التحقق من الجلسة\A\Aاضغط على الشاشة لإعادة المحاولة";background:#fff5f2;color:#7a2e24}
 html[data-theme="dark"]{background:#0b1016!important}
@@ -29,45 +29,33 @@ html[data-theme="dark"][data-auth-state="error"]::before{background:#160f12;colo
   },18000);
 })();
 </script>
-  <link rel="stylesheet" href="css/data-tools.css?v=6.0.0">
+  <link rel="stylesheet" href="css/data-tools.css?v=6.1.0">
   <link rel="stylesheet" href="css/dark-theme.css?v=6.0.0">
 </head>
 <body>
 <main class="wrap">
-  <header><a class="back" href="index.html">↩ رجوع</a><h1>🗂️ البيانات والنسخ</h1></header>
+  <header class="top"><a class="back" href="index.html" aria-label="رجوع">➜</a><div><h1>🗂️ البيانات والنسخ</h1><p>كل شيء محفوظ هنا، وترجع له متى احتجت</p></div></header>
   <div id="notice" class="notice" role="status" hidden></div>
 
-  <section class="card" id="moveCard" hidden>
-    <h2>نقل الطلبات للنظام الجديد</h2>
-    <p>ينسخ الطلبات إلى الجدول، ويطابقها طلبًا بطلب. إذا وُجد أي اختلاف لا يتم الانتقال ويبقى النظام على القديم. السجل القديم لا يُحذف.</p>
-    <ol><li>نزّل نسخة احتياطية.</li><li>أوقف تسجيل الطلبات في الأجهزة الأخرى.</li><li>اضغط نقل الطلبات.</li></ol>
-    <div class="row"><button id="backupFirst" class="soft">💾 تنزيل نسخة احتياطية</button><button id="moveBtn" disabled>نقل الطلبات</button></div>
-    <p id="moveProgress" class="progress" role="status"></p>
-  </section>
+  <section class="status" id="status"><span class="face" id="statusFace">⏳</span><div><h2 id="statusTitle">جاري التحميل…</h2><p id="statusText"></p></div></section>
+  <div class="actions"><button id="cloudBtn" disabled>☁️ أخذ نسخة الآن</button><button id="deviceBtn" class="soft">💾 تنزيل على جهازي</button></div>
 
-  <section class="card"><h2>الحالة</h2><dl id="state" class="facts"></dl><div class="table" id="months"></div></section>
+  <section class="sec" id="storage" aria-live="polite"><h2>📦 مساحة التخزين</h2><p>جاري الحساب…</p></section>
 
-  <section class="card" id="compareCard">
-    <h2>مطابقة ملف JSON</h2>
-    <p>يقارن ملف النسخة بالطلبات الموجودة الآن. المقارنة لا تغيّر شيئًا.</p>
-    <label class="file">📂 اختيار ملف النسخة<input id="file" type="file" accept=".json,application/json"></label>
+  <section class="sec"><h2>📊 الطلبات</h2><div class="tiles" id="totals"></div><div class="list" id="months"></div></section>
+
+  <section class="sec"><h2>🗑️ الطلبات المحذوفة</h2><div class="list" id="deleted"></div></section>
+
+  <section class="sec"><h2>🕘 آخر التعديلات</h2><div class="list" id="history"></div></section>
+
+  <section class="sec" id="compareCard" hidden>
+    <h2>🔍 مطابقة ملف JSON <span class="tag">🔒 لك فقط</span></h2>
+    <p>اختر ملف نسخة، ونقارنه بالطلبات الموجودة الآن. المقارنة لا تغيّر شيئًا.</p>
+    <label class="pick">📂 اختيار ملف النسخة<input id="file" type="file" accept=".json,application/json"></label>
     <div id="compareResult"></div>
-    <button id="restoreBtn" class="danger" hidden>استرجاع هذه النسخة بالكامل</button>
-  </section>
-
-  <section class="card" id="deletedCard" hidden><h2>الطلبات المحذوفة</h2><div id="deleted" class="list"></div></section>
-
-  <section class="card" id="historyCard" hidden><h2>آخر التعديلات</h2>
-    <p>مين عدّل، ومتى، ووش تغيّر.</p><div id="history" class="list"></div></section>
-
-  <section class="card" id="dailyCard" hidden><h2>النسخ اليومية</h2><div id="daily"></div></section>
-
-  <section class="card" id="rollbackCard" hidden>
-    <h2>الرجوع للنظام القديم</h2>
-    <p>للطوارئ فقط. يكتب كل الطلبات الحالية، ومعها الجديدة، في السجل القديم ثم يرجع له. الجدول ما يُحذف.</p>
-    <button id="rollbackBtn" class="danger">الرجوع للقديم</button>
+    <button id="restoreBtn" class="danger" hidden>↩️ استرجاع هذه النسخة بالكامل</button>
   </section>
 </main>
 <script src="ui-modal.js?v=6.0.0"></script><script src="config.js?v=6.0.0"></script><script src="auth.js?v=6.0.0"></script><script src="theme.js?v=6.0.0"></script><script src="db.js?v=6.0.0"></script>
-<script src="js/data-tools.js?v=6.0.0"></script>
+<script src="js/data-tools.js?v=6.1.1"></script>
 </body></html>
