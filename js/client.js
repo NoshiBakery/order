@@ -629,7 +629,7 @@ form.addEventListener("submit", async function(e) {
     id: Date.now().toString(),
     name,
     phone: phone || "",
-    date: date || new Date().toISOString().split('T')[0]
+    date: date || noshiToday()
   };
 
 clients.push(newClient);
@@ -808,7 +808,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     renderClients();
 
     if (!dateInput.value) {
-      dateInput.value = new Date().toISOString().split('T')[0];
+      dateInput.value = noshiToday();
     }
 
     updateFontSizeDisplay();

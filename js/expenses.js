@@ -738,7 +738,7 @@ confirmDeleteExpense.addEventListener('click', async () => {
       const item = itemSelect.value;
       const category = categorySelect.value || 'أخرى';
       const amount = parseFloat(amountInput.value||'0');
-      const dateVal = dateInput.value || new Date().toISOString().slice(0,10);
+      const dateVal = dateInput.value || noshiToday();
       const note = noteInput.value.trim();
 
       if(!item){ alert('فضلاً أدخل اسم البند'); return; }

@@ -325,9 +325,9 @@ const STORAGE_KEY = "order_products_checkboxes_final";
     } else {
       topList.innerHTML = stats.topProducts.map(([name, count]) =>
         `<span class="top-product-item"
-               data-product-name="${name.replace(/"/g, "&quot;")}"
+               data-product-name="${noshiEsc(name)}"
                onclick="filterByProduct(this)">
-          ${name} (${count})
+          ${noshiEsc(name)} (${count})
         </span>`
       ).join("");
     }
@@ -597,7 +597,7 @@ const STORAGE_KEY = "order_products_checkboxes_final";
             return `
               <div class="product-item">
                 <div class="product-info">
-                  <div class="product-name">${item.name} × ${item.qty}</div>
+                  <div class="product-name">${noshiEsc(item.name)} × ${noshiEsc(item.qty)}</div>
                   <div class="product-details">
                     ${item.price} ريال × ${item.qty} = ${itemTotal} ريال${discountText}
                     ${item.notes ? `<br>📝 ملاحظة: ${escapeHTML(item.notes)}` : ""}

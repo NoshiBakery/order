@@ -52,7 +52,7 @@ const PRODUCT_IMAGES = {
       const box = $("clientPicker");
       if(!clients.length){ box.innerHTML = `<div class="fatal">لا توجد بيانات عملاء. استورد النسخة أولًا.</div>`; }
       else{
-        box.innerHTML = clients.map(c => `<button class="client-pick" onclick="location.href='client-history-v2.html?id=${encodeURIComponent(c.id)}'">👤 ${esc(c.name)}<span>${esc(c.phone || 'بدون رقم')} • ${esc(c.date ? fmtDate(c.date) : 'بدون تاريخ')}</span></button>`).join("");
+        box.innerHTML = clients.map(c => `<button class="client-pick" onclick="location.href='client-history.html?id=${encodeURIComponent(c.id)}'">👤 ${esc(c.name)}<span>${esc(c.phone || 'بدون رقم')} • ${esc(c.date ? fmtDate(c.date) : 'بدون تاريخ')}</span></button>`).join("");
       }
       $("picker").classList.remove("hide");
     }

@@ -329,7 +329,12 @@ if (activeCoupon) {
   // دوال العمليات
 function addToCart(button, name, price) {
     let item = cart.find(i => i.name === name);
-    if (item) {
+    if (item && name === "مندوب" && Number(item.price) !== Number(price)) {
+        // رسوم التوصيل 10 أو 25 بنفس الاسم: الضغط على الثانية يبدّل السعر ولا يجمعهما.
+        item.price = price;
+        item.originalPrice = price;
+        showMessage(`🚚 رسوم التوصيل صارت ${price} ريال`);
+    } else if (item) {
         item.qty++;
     } else {
 cart.push({
@@ -486,7 +491,7 @@ function openQuickClientModal() {
   document.getElementById("quickClientName").value = "";
   document.getElementById("quickClientPhone").value = "";
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = noshiToday();
   document.getElementById("quickClientDate").value = today;
 }
 
@@ -837,6 +842,23 @@ function chooseEditedOrderPrint() {
 
 // =====================================================
 let approveOrderInFlight = false;
+// إذا انقطع الرد أثناء الحفظ، إعادة الضغط تستخدم نفس رقم الطلب فلا يتكرر.
+let pendingNewOrder = null;
+
+// الحقول التي تتغير من صفحة الفاتورة. غيرها (السداد، التحويل، التسليم...) يبقى من آخر نسخة محفوظة.
+const INVOICE_FIELDS = ["client", "clientId", "items", "paymentMethod", "deliveryPerson", "mandoub", "mandoubId",
+  "generalDiscount", "couponCode", "couponDiscount", "globalNote", "totalBefore", "totalAfter", "deliveryDate", "deliveries"];
+const KEEP_ON_EDIT = ["id", "date", "transferred", "cashReceived", "status", "delivered", "deliveryPaid", "paidByEmad", "checkboxStatus",
+  "externalRequestId", "externalOrderNumber", "source", "gift"];
+
+function mergeEditedOrder(saved, edited) {
+  const merged = { ...saved, ...edited };
+  for (const key of KEEP_ON_EDIT) {
+    if (Object.prototype.hasOwnProperty.call(saved, key)) merged[key] = saved[key];
+    else delete merged[key];
+  }
+  return merged;
+}
 
 async function approveOrder() {
 	
@@ -876,7 +898,8 @@ async function approveOrder() {
     var finalDeliveryDate = String(finalDeliveryDateRaw).replace("T", " ");
 
     const now = new Date();
-    const orderId = Date.now();
+    if (!editingOrder && !pendingNewOrder) pendingNewOrder = { id: Date.now(), at: now };
+    const orderId = editingOrder ? Date.now() : pendingNewOrder.id;
     const chosenClient = clientSelect.value.trim();
     const selectedClient = clients.find(c => (c.name || "").trim() === chosenClient);
     const activePlan = hasValidDeliveryPlan() ? deliveryPlanToSavedSlots(deliveryPlan) : null;
@@ -1012,7 +1035,8 @@ const incomingDraft = !editingOrder
       }
     }
 
-    const monthKey = `${now.getFullYear()}-${(now.getMonth() + 1)
+    const createdNow = pendingNewOrder?.at || now;
+    const monthKey = `${createdNow.getFullYear()}-${(createdNow.getMonth() + 1)
       .toString()
       .padStart(2, "0")}`;
 
@@ -1041,14 +1065,30 @@ const incomingDraft = !editingOrder
         throw new Error("EDIT_ORDER_NOT_FOUND");
       }
 
+      const savedOrder = salesData[editTarget.month][editTarget.index];
+      const changedElsewhere = INVOICE_FIELDS.some(key => JSON.stringify(savedOrder[key]) !== JSON.stringify(editingOrder.order[key]));
+      if (changedElsewhere) throw Object.assign(new Error("ORDER_CHANGED"), { code: "ORDER_CHANGED" });
+      const mergedOrder = mergeEditedOrder(savedOrder, orderData);
+      // التوصيلات المقسمة تحمل حالة التسليم والسداد بداخلها، فنبقيها من آخر نسخة.
+      if (Array.isArray(mergedOrder.deliveries) && Array.isArray(savedOrder.deliveries)) {
+        mergedOrder.deliveries.forEach(slot => {
+          const before = savedOrder.deliveries.find(item => item && slot && item.id === slot.id);
+          if (before) { slot.delivered = !!before.delivered; slot.deliveryPaid = !!before.deliveryPaid; }
+        });
+      }
+      Object.keys(orderData).forEach(key => { delete orderData[key]; });
+      Object.assign(orderData, mergedOrder);
       salesData[editTarget.month][editTarget.index] = orderData;
     } else {
-      // إنشاء طلب جديد
-      salesData[monthKey].push(orderData);
+      // إنشاء طلب جديد، أو إكمال محاولة سابقة انقطع ردها.
+      const already = salesData[monthKey].findIndex(o => String(o?.id ?? "") === String(orderId));
+      if (already >= 0) salesData[monthKey][already] = orderData;
+      else salesData[monthKey].push(orderData);
     }
 
     // نحفظ أولًا. لا نحذف وضع التعديل إلا بعد نجاح الحفظ السحابي.
     await NoshiDB.set("salesData", salesData);
+    pendingNewOrder = null;
     if (editingOrder) {
       await NoshiDB.remove("editingOrder");
     }
@@ -1128,8 +1168,12 @@ const incomingDraft = !editingOrder
     if (approveButton) approveButton.disabled = false;
     if (error.code === "REVISION_CONFLICT") {
       alert("تم تعديل الطلبات من جهاز آخر. لم يُحفظ هذا الطلب؛ اضغط الحفظ مرة أخرى لإعادة قراءة البيانات.");
+    } else if (error.code === "ORDER_CHANGED") {
+      alert("تغيّرت هذه الفاتورة من جهاز آخر بعد ما فتحتها للتعديل. لم يُحفظ تعديلك؛ ارجع لصفحة الطلبات وافتح التعديل من جديد.");
+    } else if (error.code === "EXTERNAL_ORDER_EXISTS") {
+      alert("طلب الموقع هذا محفوظ مسبقًا من جهاز آخر. لم يتكرر.");
     } else {
-      alert("❌ حدث خطأ أثناء حفظ الطلب. لم يتم إنشاء نسخة جديدة من الطلب.");
+      alert("❌ لم يتأكد حفظ الطلب. اضغط الحفظ مرة أخرى؛ لن يتكرر الطلب.");
     }
   }
 }
@@ -1934,13 +1978,13 @@ li.innerHTML = `
   <div class="cart-row">
 
     <!-- الصورة (يمين) -->
-    <img class="cart-thumb" src="${imgSrc}" alt="${item.name}" loading="lazy" decoding="async">
+    <img class="cart-thumb" src="${imgSrc}" alt="${noshiEsc(item.name)}" loading="lazy" decoding="async">
 
     <!-- الخط الفاصل -->
     <div class="cart-divider"></div>
 
 <div class="cart-mid">
-  <div class="cart-title">${item.name}</div>
+  <div class="cart-title">${noshiEsc(item.name)}</div>
 
   <div class="cart-line">
     ${qty} × ${originalPrice.toFixed(2)} = ${subtotalBeforeDiscount.toFixed(2)} ريال
@@ -2065,7 +2109,7 @@ function fillReceipt() {
   const totals = calculateCartFinancials();
 
   NoshiInvoice.render(document.getElementById("receipt"), {
-    date: new Date().toISOString().split("T")[0],
+    date: noshiToday(),
     items: cart,
     generalDiscount: generalDiscount,
 

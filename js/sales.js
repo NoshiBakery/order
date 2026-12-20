@@ -261,7 +261,7 @@ const PHRASE_STRIP_NAMES = ["شريط عبارة", "كرت رسالة"];
               <div class="client-item ${rankClass}">
                 <div class="client-rank-badge">#${rank}</div>
                 <div class="client-info">
-                  <div class="client-name">${client.name}</div>
+                  <div class="client-name">${noshiEsc(client.name)}</div>
                   <div class="client-stats">
                     <div class="stat-badge">
                       <span>📦</span>
@@ -294,7 +294,7 @@ const PHRASE_STRIP_NAMES = ["شريط عبارة", "كرت رسالة"];
                   <div class="stat-label">إجمالي القطع</div>
                 </div>
                 <div class="stat-card">
-                  <div class="stat-number">${clientArray[0] ? clientArray[0].name : '---'}</div>
+                  <div class="stat-number">${clientArray[0] ? noshiEsc(clientArray[0].name) : '---'}</div>
                   <div class="stat-label">الأكثر طلباً</div>
                 </div>
               </div>
@@ -522,14 +522,14 @@ if (!isPhraseStrip) {
           productRows.push(`
             <tr style="${rowStyle}">
               <td>
-                ${medal}${rankText} ${product}
+                ${medal}${rankText} ${noshiEsc(product)}
               </td>
               <td>${data.quantity}</td>
               <td class="original-price">${data.originalTotal.toFixed(2)} ريال</td>
               <td class="discount-price">${data.discountTotal.toFixed(2)} ريال</td>
               <td class="final-price">${data.finalTotal.toFixed(2)} ريال</td>
               <td>
-                <button class="client-btn" data-product="${product}">
+                <button class="client-btn" data-product="${noshiEsc(product)}">
                   👥 العملاء
                 </button>
               </td>

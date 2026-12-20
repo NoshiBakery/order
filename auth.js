@@ -100,6 +100,7 @@
     if(!enabled()){ location.replace('login.html'); return; }
     try { await api('/api/auth/logout',{method:'POST'}); } catch(_) {}
     setToken("");
+    if(window.NoshiDB && typeof NoshiDB.clearSalesCache === "function") await NoshiDB.clearSalesCache();
     location.replace('login.html');
   }
 

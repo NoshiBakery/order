@@ -1,6 +1,11 @@
 (function(){
   "use strict";
 
+  function localToday(){
+    const d=new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
   function normalizeSaudiPhone(phone){
     let digits=String(phone||"").replace(/\D/g,"");
     if(digits.startsWith("00966")) digits=digits.slice(2);
@@ -58,8 +63,9 @@
     const n=normalizeSaudiPhone(phone);
     if(!n.valid) throw new Error("رقم الجوال القادم غير صالح");
     const cleanName=String(name||"").trim();
+    if(/[<>]/.test(cleanName)) throw new Error("الاسم يحتوي رموزًا غير مسموحة < >. اكتب الاسم فقط.");
     if(!cleanName) throw new Error("اكتب اسم العميلة");
-    return {id:Date.now().toString(), name:cleanName, phone:n.formatted, date:date || new Date().toISOString().slice(0,10)};
+    return {id:Date.now().toString(), name:cleanName, phone:n.formatted, date:date || localToday()};
   }
 
   function toInternalDraft(order, client){

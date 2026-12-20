@@ -255,7 +255,7 @@ function updateMandoubsStats() {
     mandoubDiv.className = 'mandoub-card';
     mandoubDiv.innerHTML = `
 <div class="mandoub-header">
-  <div class="mandoub-name">🚚 ${name}</div>
+  <div class="mandoub-name">🚚 ${noshiEsc(name)}</div>
 
   <button class="action-btn bulk-pay-btn"
     onclick="payAllMandoubOrders('${name}')"
@@ -332,12 +332,12 @@ function updateOrdersTable() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${filteredRows.length - reversedIndex}</td>
-      <td>${order.client || "—"}</td>
+      <td>${noshiEsc(order.client || "—")}</td>
       <td>${amount.toFixed(2)} ر.س</td>
       <td>
         <button class="action-btn mandoub-btn" 
           onclick="openMandoubModal('${sourceMonth}', ${sourceIndex}, ${deliveryIndex})">
-          ${order.deliveryPerson || "لم يتم تحديد المندوب"}
+          ${noshiEsc(order.deliveryPerson || "لم يتم تحديد المندوب")}
         </button>
       </td>
       <td>
@@ -667,7 +667,7 @@ function payAllMandoubOrders(name) {
           color:#2c3e50;
           line-height:1.3;
         ">
-          ${name}
+          ${noshiEsc(name)}
         </div>
       </div>
 
@@ -974,7 +974,7 @@ function showOrderDetails(month, index) {
           align-items: center;
         ">
           <span style="font-weight: 600;">
-            ${item.name}
+            ${noshiEsc(item.name)}
           </span>
 
           <span style="
@@ -1114,7 +1114,7 @@ function showOrderDetails(month, index) {
             line-height: 1.3;
             color: #2c3e50;
           ">
-            ${order.client || "—"}
+            ${noshiEsc(order.client || "—")}
           </div>
         </div>
 
@@ -1144,7 +1144,7 @@ function showOrderDetails(month, index) {
             line-height: 1.3;
             color: #2c3e50;
           ">
-            ${order.deliveryPerson || "—"}
+            ${noshiEsc(order.deliveryPerson || "—")}
           </div>
         </div>
       </div>

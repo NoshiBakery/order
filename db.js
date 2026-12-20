@@ -5,6 +5,14 @@
    - Same NoshiDB API is preserved so existing pages do not need rewrites.
 ========================================================= */
 
+// أي نص جاي من العميلات يمر من هنا قبل عرضه داخل HTML.
+window.noshiEsc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// تاريخ اليوم حسب الجهاز، وليس UTC الذي يتأخر 3 ساعات عن السعودية.
+window.noshiToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 (function () {
   "use strict";
 
@@ -211,13 +219,232 @@
     return err;
   }
 
+  /* =========================================================
+     جدول الطلبات: كل طلب في سطر مستقل.
+     - الصفحات تستقبل نفس شكل salesData القديم { شهر: [طلبات] }.
+     - القراءة: نسخة محلية على الجهاز + ما تغير بعدها فقط من السيرفر.
+     - الحفظ: نقارن بما قرأته الصفحة ونرسل الطلبات المتغيرة فقط،
+       ومعها رقم إصدار كل طلب حتى لا نكتب فوق تعديل أحدث.
+  ========================================================= */
+  const SALES_CACHE_KEY = "salesTableCache";
+  const SALES_BATCH = 1000;
+  let salesReadInFlight = null;
+
+  const bySalesOrder = (a, b) => a.pos - b.pos || Number(a.id) - Number(b.id) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+  async function fetchSalesSince(after) {
+    const rows = [];
+    for (;;) {
+      const page = await readWithRetry(() => cloudApi(`/api/sales/changes?after=${after}`));
+      if (!page.active) return { active: false };
+      rows.push(...page.rows);
+      if (!page.more) return { active: true, epoch: page.epoch, seq: page.seq, count: page.count, rows };
+      after = page.rows[page.rows.length - 1].seq;
+    }
+  }
+
+  async function syncSalesRows() {
+    const cached = await localGet(SALES_CACHE_KEY, null).catch(() => null);
+    for (const base of cached?.epoch && Array.isArray(cached.rows) ? [cached, null] : [null]) {
+      const fresh = await fetchSalesSince(base ? base.seq : 0);
+      if (!fresh.active) return null;
+      if (base && base.epoch !== fresh.epoch) continue;
+      const rows = new Map((base ? base.rows : []).map(row => [row.id, row]));
+      for (const row of fresh.rows) {
+        if (row.deleted) rows.delete(row.id);
+        else rows.set(row.id, { id: row.id, month: row.month, pos: row.pos, rev: row.rev, data: row.data });
+      }
+      // إذا لم يطابق العدد السيرفر فالنسخة المحلية ناقصة: نعيد القراءة من البداية.
+      if (rows.size !== fresh.count) continue;
+      if (!base || fresh.rows.length || base.seq !== fresh.seq) {
+        localSet(SALES_CACHE_KEY, { epoch: fresh.epoch, seq: fresh.seq, rows: [...rows.values()] })
+          .catch(error => console.warn("تعذر حفظ النسخة المحلية للطلبات:", error));
+      }
+      return rows;
+    }
+    throw new Error("لم تكتمل قراءة الطلبات. حدّث الصفحة وحاول مرة أخرى.");
+  }
+
+  async function clearSalesCache() {
+    return localRemove(SALES_CACHE_KEY).catch(() => false);
+  }
+
+  // يرجع null إذا لم يتم النقل إلى الجدول بعد.
+  async function readSalesTable() {
+    if (!salesReadInFlight) salesReadInFlight = syncSalesRows().finally(() => { salesReadInFlight = null; });
+    const rows = await salesReadInFlight;
+    if (!rows) return null;
+    const sales = {};
+    for (const row of [...rows.values()].sort((a, b) => a.month < b.month ? -1 : a.month > b.month ? 1 : bySalesOrder(a, b))) {
+      (sales[row.month] ||= []).push(JSON.parse(row.data));
+    }
+    salesSnapshots.set(sales, { table: true, base: new Map(rows) });
+    return sales;
+  }
+
+  async function readSales(defaultValue = null) {
+    const sales = await readSalesTable();
+    if (sales) return sales;
+    return cloudGetLegacy("salesData", defaultValue);
+  }
+
+  function diffSales(value, base, removed = null) {
+    const changes = [], seen = new Set();
+    for (const [month, orders] of Object.entries(value)) {
+      if (!Array.isArray(orders)) continue;
+      let previous = null;
+      for (const order of orders) {
+        const id = String(order?.id ?? "");
+        if (!/^[A-Za-z0-9._-]{1,64}$/.test(id)) throw new Error("يوجد طلب بدون رقم؛ لم يتم الحفظ.");
+        if (seen.has(id)) throw new Error("يوجد طلب مكرر بنفس الرقم؛ لم يتم الحفظ.");
+        seen.add(id);
+        const old = base.get(id);
+        let pos = old && old.month === month ? old.pos : null;
+        if (pos === null || (previous && bySalesOrder({ id, pos }, previous) < 0)) pos = previous ? Math.floor(previous.pos) + 1 : 0;
+        previous = { id, pos };
+        const data = JSON.stringify(order);
+        if (!old || old.month !== month || old.pos !== pos || old.data !== data) {
+          changes.push({ send: { id, rev: old ? old.rev : (removed?.get(id) || 0), month, pos, order: JSON.parse(data) }, row: { id, month, pos, rev: 0, data } });
+        }
+      }
+    }
+    for (const [id, old] of base) if (!seen.has(id)) changes.push({ send: { id, rev: old.rev, deleted: true }, row: null });
+    return changes;
+  }
+
+  async function writeSalesTable(value, snapshot, options = {}) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("بيانات الطلبات غير صحيحة");
+    const changes = diffSales(value, snapshot.base, options.removed);
+    if (!changes.length && !options.clients) return true;
+    const groups = [];
+    for (let i = 0; i < Math.max(1, changes.length); i += SALES_BATCH) groups.push(changes.slice(i, i + SALES_BATCH));
+    if (groups.length > 1 && options.allowBulk !== true) throw new Error("عدد التغييرات كبير جدًا؛ لم يتم الحفظ.");
+    for (const [index, group] of groups.entries()) {
+      const payload = { changes: group.map(change => change.send) };
+      if (options.allowBulk === true) payload.allowBulkDelete = true;
+      if (options.clients && index === 0) payload.clients = { rows: options.clients, revision: Number(revisions.get("clients")) };
+      const send = () => cloudApi("/api/sales/batch", { method: "POST", body: JSON.stringify(payload) });
+      let result;
+      try {
+        // انقطاع الرد: نعيد نفس الطلب مرة واحدة. السيرفر يتعرف عليه إن كان محفوظًا ولا يكرره.
+        try { result = await send(); }
+        catch (error) { if (options.clients || !shouldRetryRead(error)) throw error; result = await send(); }
+      } catch (error) {
+        if (error?.data?.error === "EXTERNAL_ORDER_EXISTS") {
+          salesSnapshots.delete(value);
+          const duplicate = new Error("طلب الموقع هذا محفوظ مسبقًا. حدّث الصفحة.");
+          duplicate.code = "EXTERNAL_ORDER_EXISTS";
+          throw duplicate;
+        }
+        if (error?.status === 409) { salesSnapshots.delete(value); if (options.clients) revisions.delete("clients"); throw conflictError("salesData"); }
+        throw error;
+      }
+      const revs = new Map(result.changes.map(change => [change.id, change.rev]));
+      for (const { send: sent, row } of group) {
+        if (row) snapshot.base.set(row.id, { ...row, rev: revs.get(row.id) });
+        else snapshot.base.delete(sent.id);
+      }
+      if (options.clients && index === 0) revisions.set("clients", Number(result.clientsRevision));
+    }
+    return true;
+  }
+
+  // استرجاع نسخة JSON كاملة داخل الجدول. كل نسخة سابقة من أي طلب تبقى في سجل التغييرات.
+  async function restoreSales(sales) {
+    const current = await readSalesTable();
+    if (!current) throw new Error("لم يتم نقل الطلبات إلى الجدول بعد.");
+    const value = JSON.parse(JSON.stringify(sales));
+    // الطلب المحذوف ما زال له سطر ورقم إصدار، فنحتاجه حتى يرجع مكانه.
+    const removed = new Map((await fetchSalesSince(0)).rows.filter(row => row.deleted).map(row => [row.id, row.rev]));
+    return writeSalesTable(value, salesSnapshots.get(current), { allowBulk: true, removed });
+  }
+
+  const money2 = value => Math.round(Number(value || 0) * 100) / 100;
+  function summarizeSales(sales) {
+    const months = {};
+    for (const [month, orders] of Object.entries(sales || {})) {
+      if (!Array.isArray(orders) || !orders.length) continue;
+      months[month] = {
+        orders: orders.length,
+        total: money2(orders.reduce((sum, o) => sum + Number(o.totalAfter || 0), 0)),
+        paid: orders.filter(o => o.paidByEmad).length,
+        unpaid: orders.filter(o => !o.paidByEmad).length
+      };
+    }
+    return months;
+  }
+
+  /** مقارنة طلب بطلب بين مصدرين، وترجع الفروقات فقط. */
+  function compareSales(first, second) {
+    const flat = sales => new Map(Object.entries(sales || {}).flatMap(([month, orders]) =>
+      (Array.isArray(orders) ? orders : []).map(order => [String(order.id), `${month}#${JSON.stringify(order)}`])));
+    const a = flat(first), b = flat(second);
+    const result = { missing: [], extra: [], different: [], same: 0 };
+    for (const [id, text] of a) {
+      if (!b.has(id)) result.missing.push(id);
+      else if (b.get(id) !== text) result.different.push(id);
+      else result.same++;
+    }
+    for (const id of b.keys()) if (!a.has(id)) result.extra.push(id);
+    result.ok = !result.missing.length && !result.extra.length && !result.different.length;
+    return result;
+  }
+
+  /** نقل salesData القديمة إلى الجدول ثم مطابقتها قبل التفعيل. */
+  async function migrateSalesToTable(onProgress = () => {}) {
+    const state = await cloudApi("/api/sales/migration");
+    if (state.active) throw new Error("الطلبات منقولة مسبقًا.");
+    onProgress("قراءة السجل الحالي…");
+    const legacy = await cloudGetLegacy("salesData", null);
+    const revision = salesSnapshots.get(legacy);
+    if (!legacy || typeof legacy !== "object" || Array.isArray(legacy)) throw new Error("السجل الحالي غير موجود أو غير صالح.");
+    const parts = ((await cloudApi("/api/data/status")).keys || []).map(row => String(row.key)).filter(isSalesMonthStorageKey)
+      .filter(key => !Array.isArray(legacy[key.slice(10).replace("_", "-")]));
+    if (parts.length) throw new Error(`توجد أشهر محفوظة خارج السجل الرئيسي: ${parts.join("، ")}. لم يتم النقل.`);
+    const changes = diffSales(legacy, new Map());
+    const total = changes.length;
+    if (!total) throw new Error("لا توجد طلبات للنقل.");
+
+    await cloudApi("/api/sales/migration/begin", { method: "POST", body: "{}" });
+    for (let i = 0; i < total; i += 100) {
+      onProgress(`نسخ الطلبات: ${Math.min(i + 100, total)} من ${total}`);
+      await cloudApi("/api/sales/migration/import", { method: "POST", body: JSON.stringify({
+        rows: changes.slice(i, i + 100).map(({ send }) => ({ id: send.id, month: send.month, pos: send.pos, order: send.order })) }) });
+    }
+    onProgress("المطابقة طلبًا بطلب…");
+    const stored = new Map();
+    for (let after = 0; ;) {
+      const page = await cloudApi(`/api/sales/changes?after=${after}`);
+      page.rows.forEach(row => stored.set(row.id, row));
+      if (!page.more) break;
+      after = page.rows[page.rows.length - 1].seq;
+    }
+    const wrong = changes.filter(({ row }) => {
+      const saved = stored.get(row.id);
+      return !saved || saved.month !== row.month || saved.pos !== row.pos || saved.data !== row.data;
+    });
+    if (wrong.length || stored.size !== total) throw new Error(`المطابقة فشلت (${wrong.length} طلب مختلف). لم يتم الانتقال، والنظام باقٍ على القديم.`);
+    onProgress("تفعيل النظام الجديد…");
+    await cloudApi("/api/sales/migration/activate", { method: "POST", body: JSON.stringify({ legacyRevision: revision, count: total }) });
+    await clearSalesCache();
+    return { count: total, months: summarizeSales(legacy) };
+  }
+
   async function cloudGet(key, defaultValue = null) {
+    return key === "salesData" ? readSales(defaultValue) : cloudGetLegacy(key, defaultValue);
+  }
+
+  async function cloudGetLegacy(key, defaultValue = null) {
     const result = await readWithRetry(() => cloudApi(`/api/data/${encodeURIComponent(key)}`));
     revisions.set(key, Number(result.revision || 0));
     return rememberSalesSnapshot(key, result.exists ? result.value : defaultValue, Number(result.revision || 0));
   }
 
   async function cloudSet(key, value, options = {}) {
+    if (key === "salesData") {
+      const snapshot = value && typeof value === "object" ? salesSnapshots.get(value) : undefined;
+      if (snapshot?.table) return writeSalesTable(value, snapshot);
+    }
     const payload = { value };
     if (key === "salesData") payload.salesSnapshotVersion = 1;
     if (options.expectedRevision !== undefined) {
@@ -225,6 +452,9 @@
     } else if (key === "salesData") {
       if (!salesSnapshots.has(value)) throw conflictError(key);
       payload.expectedRevision = salesSnapshots.get(value);
+    } else if (!revisions.has(key) && ["clients", "expensesData", "expenseItems"].includes(key)) {
+      // لا نستبدل قائمة كاملة لم تُقرأ أولًا.
+      throw conflictError(key);
     } else if (revisions.has(key)) {
       payload.expectedRevision = Number(revisions.get(key));
     }
@@ -250,6 +480,10 @@
     const result = await cloudApi("/api/data/salesData/quick-order", {
       method: "POST", body: JSON.stringify(payload)
     });
+    if (result?.ok && result.stored) {
+      if (Array.isArray(result.clients)) revisions.set("clients", result.clientsRevision);
+      return { ...result, salesData: await readSales({}) };
+    }
     if (!result?.ok || !result.salesData || typeof result.salesData !== "object" ||
         Array.isArray(result.salesData) || !Number.isSafeInteger(result.revision)) throw new Error("INVALID_QUICK_ORDER_RESPONSE");
     revisions.set("salesData", result.revision);
@@ -303,9 +537,10 @@
       return Object.fromEntries(pairs);
     }
 
-    const cloudKeys = uniqueKeys.filter(isCloudKey);
+    const wantsSales = uniqueKeys.includes("salesData");
+    const cloudKeys = uniqueKeys.filter(key => isCloudKey(key) && key !== "salesData");
     const localKeysWanted = uniqueKeys.filter(key => !isCloudKey(key));
-    const [cloudValues, localPairs] = await Promise.all([
+    const [cloudValues, localPairs, sales] = await Promise.all([
       cloudGetMany(cloudKeys, defaults),
       Promise.all(localKeysWanted.map(async key => {
         const fallback = Object.prototype.hasOwnProperty.call(defaults, key) ? defaults[key] : null;
@@ -318,9 +553,10 @@
           }
           throw error;
         }
-      }))
+      })),
+      wantsSales ? readSales(defaults.salesData ?? null) : null
     ]);
-    return Object.assign({}, cloudValues, Object.fromEntries(localPairs));
+    return Object.assign({}, cloudValues, Object.fromEntries(localPairs), wantsSales ? { salesData: sales } : {});
   }
 
   async function has(key) {
@@ -360,7 +596,9 @@
     // one canonical salesData object so all_data.json stays portable forever.
     const [remoteStatus, local] = await Promise.all([status(), localGetAll()]);
     const remoteKeys = (remoteStatus.keys || []).map(x => String(x.key || "")).filter(Boolean);
-    const wanted = [...new Set([...CLOUD_KEYS, ...remoteKeys.filter(isSalesMonthStorageKey)])];
+    const tableSales = await readSalesTable();
+    const wanted = [...new Set([...CLOUD_KEYS, ...remoteKeys.filter(isSalesMonthStorageKey)])]
+      .filter(key => !tableSales || (key !== "salesData" && !isSalesMonthStorageKey(key)));
     const output = {};
     for (let i = 0; i < wanted.length; i += 20) {
       Object.assign(output, await cloudGetMany(wanted.slice(i, i + 20), {}, { includeMissing: false }));
@@ -379,7 +617,7 @@
 }
       delete output[storageKey];
     });
-    output.salesData = mergedSales;
+    output.salesData = tableSales || mergedSales;
 
     [...LOCAL_ONLY_KEYS, ...LOCAL_PREFERENCE_KEYS].forEach(key => {
       if (Object.prototype.hasOwnProperty.call(local, key)) output[key] = local[key];
@@ -446,6 +684,16 @@
       }
     }
 
+    // تغيير اسم العميلة يعدّل قائمة العملاء وطلباتها معًا في عملية واحدة.
+    const salesSnapshot = dataObject.salesData && typeof dataObject.salesData === "object" ? salesSnapshots.get(dataObject.salesData) : undefined;
+    if (cloudEnabled() && salesSnapshot?.table && !options.explicitImport) {
+      const others = Object.keys(dataObject).filter(key => key !== "salesData" && key !== "clients");
+      if (others.length) throw new Error("حفظ مجمّع غير مدعوم");
+      if (dataObject.clients && !revisions.has("clients")) throw conflictError("clients");
+      await writeSalesTable(dataObject.salesData, salesSnapshot, dataObject.clients ? { clients: dataObject.clients } : {});
+      return { success: true, importedKeys: Object.keys(dataObject), importedCount: Object.keys(dataObject).length, skippedKeys: [] };
+    }
+
     const incomingKeys = Object.keys(dataObject);
     const importedKeys = [];
     const skippedKeys = [];
@@ -462,8 +710,16 @@
           continue;
         }
         let writeOptions = options.initialOnly ? { expectedRevision: 0 } : {};
+        if (options.explicitImport && !options.initialOnly && key !== "salesData") {
+          await cloudGetLegacy(key, null);
+        }
         if (key === "salesData" && options.explicitImport && !options.initialOnly) {
           const current = await cloudGet(key, {});
+          if (salesSnapshots.get(current)?.table) {
+            await restoreSales(dataObject[key]);
+            importedKeys.push(key);
+            continue;
+          }
           writeOptions = { expectedRevision: salesSnapshots.get(current) };
         }
         await cloudSet(key, dataObject[key], writeOptions);
@@ -484,7 +740,7 @@
 
   async function importAll(dataObject, options = {}) {
     const result = await setMany(dataObject, { ...options, explicitImport: true });
-    if (cloudEnabled() && dataObject.salesData && typeof dataObject.salesData === "object" && !Array.isArray(dataObject.salesData)) {
+    if (cloudEnabled() && options.initialOnly && dataObject.salesData && typeof dataObject.salesData === "object" && !Array.isArray(dataObject.salesData)) {
       for (const monthKey of Object.keys(dataObject.salesData).filter(k => /^\d{4}-\d{2}$/.test(k))) {
         const rows = Array.isArray(dataObject.salesData[monthKey]) ? dataObject.salesData[monthKey] : [];
         await setSalesMonth(monthKey, rows);
@@ -551,6 +807,11 @@
     get,
     getMany,
     saveQuickOrder,
+    migrateSalesToTable,
+    restoreSales,
+    compareSales,
+    summarizeSales,
+    clearSalesCache,
     getSalesMonth,
     setSalesMonth,
     migrateSalesDataToMonthly,

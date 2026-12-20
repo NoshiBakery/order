@@ -47,8 +47,10 @@ f.addEventListener('submit',async e=>{
 
   }catch(x){
     err.textContent=x.message==='TOO_MANY_ATTEMPTS'
-      ?'محاولات كثيرة. حاول لاحقًا.'
-      :'اسم المستخدم أو كلمة المرور غير صحيحة'
+      ?'محاولات كثيرة. حاول بعد 15 دقيقة.'
+      :x.status===401
+        ?'اسم المستخدم أو كلمة المرور غير صحيحة'
+        :'تعذر الاتصال بالنظام. تحقق من الإنترنت ثم حاول مرة أخرى.'
   }finally{
     btn.disabled=false
   }

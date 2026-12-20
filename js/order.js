@@ -713,10 +713,8 @@ if (
           });
           return;
         }
-        if (!order.deliveryDate) {
-          order.delivered = true;
-          order.deliveryDate = new Date().toISOString().slice(0, 16);
-        }
+        // طلب قديم بلا موعد: لا يظهر في القادمة، ولا نغيّر بياناته لمجرد فتح الصفحة.
+        if (!order.deliveryDate) return;
         allOrders.push({ ...order, monthKey, originalIndex: index, deliveryIndex: -1 });
       });
     });
@@ -786,12 +784,6 @@ if (
       futureOrders.forEach(order => renderUpcomingOrder(order, container));
     }
     
-try {
-  await saveSalesData();
-} catch (error) {
-  console.error("فشل حفظ تحديث الطلبات القادمة:", error);
-  showMessage("❌ حدث خطأ أثناء حفظ الطلبات القادمة");
-}
   }
 
   // دالة لعرض طلب فردي في قائمة الطلبات القادمة
@@ -823,7 +815,7 @@ try {
     orderDiv.innerHTML = `
       <div class="order-header">
         <div class="client-name ${order.delivered ? 'delivered' : 'pending'}">
-          ${order.client}
+          ${noshiEsc(order.client)}
         </div>
 <div class="delivery-time">
   <span class="delivery-time-label">موعد التسليم</span>
@@ -835,7 +827,7 @@ try {
       <div class="order-info">
         <div>المبلغ: ${order.totalAfter} ريال</div>
         <div>طريقة الدفع: ${getPaymentMethodDisplay(order)}</div>
-        <div>المندوب: ${order.mandoub || 'غير محدد'}</div>
+        <div>المندوب: ${noshiEsc(order.mandoub || 'غير محدد')}</div>
       </div>
       
       <div class="countdown ${order.delivered ? 'delivered' : (timeDiff <= 2 * 60 * 60 * 1000 ? 'urgent' : '')}">
@@ -1078,7 +1070,7 @@ async function updatePaymentStatus(month, index, isChecked, event) {
           <span class="noshi-delete-client-label">اسم العميل</span>
           <strong id="noshiDeleteClientName"></strong>
         </div>
-        <p class="noshi-delete-warning">لا يمكن التراجع عن حذف الطلب.</p>
+        <p class="noshi-delete-warning">يمكن استرجاعه من صفحة «البيانات والنسخ».</p>
         <div class="noshi-delete-actions">
           <button id="cancelBtn" type="button">إلغاء</button>
           <button id="confirmBtn" type="button">حذف الطلب</button>
@@ -1245,7 +1237,7 @@ function openQuickOrder(sourceMonth, index) {
       <div class="nm-danger-zone">
         <button type="button" class="nm-btn nm-btn-danger" data-quick="delete">🗑️ حذف الطلب</button>
         <div class="nm-confirm-box" data-quick-confirm hidden>
-          <p>تأكيد حذف طلب ${esc(order.client || "العميلة")}؟ لا يمكن التراجع.</p>
+          <p>تأكيد حذف طلب ${esc(order.client || "العميلة")}؟ يمكن استرجاعه من صفحة «البيانات والنسخ».</p>
           <div class="nm-confirm-actions">
             <button type="button" class="nm-btn" data-quick="cancel-delete">إلغاء</button>
             <button type="button" class="nm-btn nm-btn-danger-solid" data-quick="confirm-delete">تأكيد الحذف</button>
@@ -1479,7 +1471,7 @@ function editPaymentMethod(month, index, event) {
               </span>
 
               <strong class="payment-client-name">
-                ${clientName}
+                ${noshiEsc(clientName)}
               </strong>
             </div>
 
@@ -3162,7 +3154,7 @@ Object.keys(data).forEach(monthKey => {
           display:flex; justify-content:space-between; align-items:center;
         ">
           <div>
-            <strong style="font-size:1.1em;">${i+1}. ${c.name}${c.part || ""}</strong><br>
+            <strong style="font-size:1.1em;">${i+1}. ${noshiEsc(c.name)}${c.part || ""}</strong><br>
             <small>🕒 ${c.time} | 💰 ${c.total} ريال</small>
           </div>
           <span style="

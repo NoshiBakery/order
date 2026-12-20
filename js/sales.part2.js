@@ -6,6 +6,7 @@
 ========================================================= */
 let monthsSortMode = "original";
 let originalMonthsData = [];
+let sharedSalesRead = null;
 
 function showSalesStorageError(error) {
   console.error("خطأ IndexedDB في صفحة المبيعات:", error);
@@ -16,8 +17,13 @@ async function readSalesDataFromDB() {
     throw new Error("ملف db.js غير مربوط أو لم يتم تحميله");
   }
 
-  const savedSalesData = await NoshiDB.get("salesData", {});
-  return groupSalesByDisplayMonth(savedSalesData);
+  // عدة أقسام في الصفحة تطلب نفس البيانات معًا عند الفتح، فتكفيها قراءة واحدة.
+  if (!sharedSalesRead || Date.now() - sharedSalesRead.at > 5000) {
+    const read = { at: Date.now(), promise: NoshiDB.get("salesData", {}).then(groupSalesByDisplayMonth) };
+    read.promise.catch(() => { if (sharedSalesRead === read) sharedSalesRead = null; });
+    sharedSalesRead = read;
+  }
+  return sharedSalesRead.promise;
 }
 /* ===============================
    👥 إحصائيات العملاء (تصميم جديد) - V3
@@ -100,7 +106,7 @@ async function readSalesDataFromDB() {
     list.forEach((it, i) => {
       const medalClass = i === 0 ? "medal-1" : i === 1 ? "medal-2" : i === 2 ? "medal-3" : "medal-other";
       const medalText = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}`;
-      const name = kind === "invoice" ? it.client : it[0];
+      const name = noshiEsc(kind === "invoice" ? it.client : it[0]);
       const value = kind === "money"
         ? `${(it[1].total).toFixed(2)} ريال`
         : kind === "orders"
