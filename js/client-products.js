@@ -268,14 +268,44 @@ const STORAGE_KEY = "order_products_checkboxes_final";
     return "other";
   }
 
-  function calculateStats(orders, checkboxStates) {
+  // عدد حبات المنتج. الطلب القديم بلا كمية يُحسب حبة واحدة.
+  function pieceCount(item) {
+    return Math.max(0, Number(item.qty ?? item.quantity ?? 1) || 0);
+  }
+
+  function piecesLabel(count) {
+    if (count === 1) return "حبة واحدة";
+    if (count === 2) return "حبتين";
+    return `${count} ${count >= 3 && count <= 10 ? "حبات" : "حبة"}`;
+  }
+
+  // مجموع حبات كل منتج في يوم واحد. الطلب المقسّم يُحسب منه ما موعده في ذلك اليوم فقط.
+  function countPiecesForDay(day) {
+    const pieces = {};
+    Object.values(salesData).forEach(monthOrders => {
+      (Array.isArray(monthOrders) ? monthOrders : []).forEach(order => {
+        if (!order) return;
+        const slots = Array.isArray(order.deliveries) && order.deliveries.length ? order.deliveries : [order];
+        slots.forEach(slot => {
+          if (!slot || getDayType(slot.deliveryDate) !== day) return;
+          getTrackableItems(slot).forEach(({ item }) => {
+            pieces[item.name] = (pieces[item.name] || 0) + pieceCount(item);
+          });
+        });
+      });
+    });
+    return pieces;
+  }
+
+  function calculateStats(orders, checkboxStates, filter = "all") {
     let totalProducts = 0;
     let checkedProducts = 0;
     const productCount = {};
 
     orders.forEach(order => {
       getTrackableItems(order).forEach(({ item, itemIndex }) => {
-        totalProducts++;
+        const pieces = pieceCount(item);
+        totalProducts += pieces;
 
         const productId = getProductId(
           order.orderId,
@@ -285,17 +315,19 @@ const STORAGE_KEY = "order_products_checkboxes_final";
         );
 
         if (checkboxStates[productId] === true) {
-          checkedProducts++;
+          checkedProducts += pieces;
         }
 
         productCount[item.name] =
-          (productCount[item.name] || 0) + 1;
+          (productCount[item.name] || 0) + pieces;
       });
     });
 
-    const sortedProducts = Object.entries(productCount)
+    // اليوم وبكرة: كل المنتجات، لأنها قائمة التجهيز. غير ذلك: أكثر 10 فقط.
+    const isDay = filter === "today" || filter === "tomorrow";
+    const sortedProducts = Object.entries(isDay ? countPiecesForDay(filter) : productCount)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 10);
+      .slice(0, isDay ? undefined : 10);
 
     return {
       totalClients: orders.length,
@@ -312,11 +344,16 @@ const STORAGE_KEY = "order_products_checkboxes_final";
   // ============================================================
   // عرض الإحصائيات — بدون لمس topProductsList هنا
   // ============================================================
-  function displayStats(stats, orders) {
+  function displayStats(stats, orders, filter = "all") {
     document.getElementById("totalClients").textContent = stats.totalClients;
     document.getElementById("totalProducts").textContent = stats.totalProducts;
     document.getElementById("checkedProducts").textContent = stats.checkedProducts;
     document.getElementById("completionRate").textContent = stats.completionRate + "%";
+
+    document.getElementById("topProductsTitle").textContent =
+      filter === "today" ? "👩‍🍳 وش نخبز اليوم؟"
+        : filter === "tomorrow" ? "👩‍🍳 وش نخبز بكرة؟"
+          : "🏆 أكثر المنتجات طلباً";
 
     const topList = document.getElementById("topProductsList");
 
@@ -327,7 +364,7 @@ const STORAGE_KEY = "order_products_checkboxes_final";
         `<span class="top-product-item"
                data-product-name="${noshiEsc(name)}"
                onclick="filterByProduct(this)">
-          ${noshiEsc(name)} (${count})
+          ${noshiEsc(name)} (${piecesLabel(count)})
         </span>`
       ).join("");
     }
@@ -682,9 +719,14 @@ const STORAGE_KEY = "order_products_checkboxes_final";
     const activeFilter =
       document.querySelector(".filter-btn.active")?.dataset.filter || "all";
 
-    const stats = calculateStats(orders, checkboxStates);
+    const stats = calculateStats(orders, checkboxStates, activeFilter);
 
-    displayStats(stats, orders);
+    // منتج مختار غير موجود في القائمة المعروضة: نلغيه حتى لا تفضى الصفحة.
+    if (!stats.topProducts.some(([name]) => name === activeProductFilter)) {
+      activeProductFilter = null;
+    }
+
+    displayStats(stats, orders, activeFilter);
     displayClients(
       orders,
       checkboxStates,
