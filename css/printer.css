@@ -1,0 +1,20 @@
+/* صفحة الطابعة: إضافات فوق css/data-tools.css */
+h3.sub{font-size:15px;margin:16px 0 4px;color:var(--muted)}
+.issues{display:grid;gap:8px}.issues:empty{display:none}
+.issue{border-radius:14px;padding:10px 14px;background:var(--warn);color:var(--warn-ink);font-size:14px}.issue b{display:block}.issue.bad{background:var(--bad);color:var(--bad-ink)}
+.ask{border:2px solid #e0a100}
+.wide{width:100%;margin-top:12px}
+.rowform{display:grid;gap:6px;margin-top:12px}.rowform label{font-weight:700;font-size:14px}
+input.num{font:inherit;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:8px 14px;width:100%;text-align:left}
+.inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.job{align-items:flex-start}.job .btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;flex:none;max-width:52%}
+.job .btns button{min-height:42px;padding:6px 12px;font-size:14px}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--ok);color:var(--ok-ink)}.pill.warn{background:var(--warn);color:var(--warn-ink)}.pill.bad{background:var(--bad);color:var(--bad-ink)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}.seg button{min-height:46px;padding:6px 4px;font-size:14px;background:var(--soft);color:var(--ink);border-color:var(--line)}
+.seg button[aria-checked="true"]{background:var(--main);color:#fff;border-color:transparent}
+.switch{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;cursor:pointer}.switch input{width:22px;height:22px;accent-color:var(--main)}
+.center{text-align:center}
+.table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.table th,.table td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}.table th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.box{background:var(--soft);border-radius:14px;padding:12px;margin-top:10px;font-size:14px}.box b{display:block}

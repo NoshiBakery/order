@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta name="referrer" content="no-referrer">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الطابعة - نوشي</title>
+  <style id="noshi-auth-cloak">
+body{visibility:hidden!important}
+html{background:#eef3f8!important;min-height:100%;color-scheme:light}
+html::before{content:"🔐  جاري التحقق من الجلسة…\A\Aانتظر لحظات";white-space:pre-line;visibility:visible!important;position:fixed;z-index:2147483647;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#eef3f8;color:#3b302c;font:800 16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+html[data-auth-state="slow"]::before{content:"⏳  التحقق أخذ وقتًا أطول من المعتاد…\A\Aلا تغلق التطبيق، نحاول إكمال الاتصال"}
+html[data-auth-state="error"]::before{content:"⚠️  تعذر التحقق من الجلسة\A\Aاضغط على الشاشة لإعادة المحاولة";background:#fff5f2;color:#7a2e24}
+html[data-theme="dark"]{background:#0b1016!important}
+html[data-theme="dark"]::before{background:#0b1016;color:#f4f7fb}
+html[data-theme="dark"][data-auth-state="error"]::before{background:#160f12;color:#ffb7b2}
+</style>
+<script>
+(function(){
+  window.__noshiAuthSlowTimer=setTimeout(function(){
+    if(document.getElementById('noshi-auth-cloak')) document.documentElement.dataset.authState='slow';
+  },6000);
+  window.__noshiAuthFailTimer=setTimeout(function(){
+    if(!document.getElementById('noshi-auth-cloak')) return;
+    document.documentElement.dataset.authState='error';
+    document.documentElement.addEventListener('click',function(){ location.reload(); },{once:true});
+  },18000);
+})();
+</script>
+  <link rel="stylesheet" href="css/data-tools.css?v=6.1.0">
+  <link rel="stylesheet" href="css/printer.css?v=1.0.0">
+  <link rel="stylesheet" href="css/dark-theme.css?v=6.0.0">
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><a class="back" href="index.html" aria-label="رجوع">➜</a><div><h1>🖨️ الطابعة</h1><p>حالة الطابعة والقطعة الصغيرة (ESP) والورق والفواتير</p></div></header>
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <section class="status" id="status" aria-live="polite"><span class="face" id="statusFace">⏳</span><div><h2 id="statusTitle">جاري التحميل…</h2><p id="statusText"></p></div></section>
+  <div class="issues" id="issues"></div>
+
+  <section class="sec ask" id="rollAsk" hidden>
+    <h2>🧻 تم فتح غطاء الطابعة وتسكيره</h2>
+    <p>ركّبت ورق جديد؟</p>
+    <div class="actions"><button id="rollYesBtn">✅ نعم</button><button id="rollNoBtn" class="soft">❌ لا</button></div>
+    <div id="rollLenBox" class="rowform" hidden>
+      <label for="rollAskLen">كم طول الرول؟ (متر)</label>
+      <div class="inline"><input id="rollAskLen" type="text" class="num" inputmode="decimal" autocomplete="off" dir="ltr"><button id="rollAskSave">حفظ</button></div>
+    </div>
+  </section>
+
+  <section class="sec" id="paper"><h2>🧻 الورق</h2><p>جاري الحساب…</p></section>
+
+  <section class="sec"><h2>🧾 الفواتير</h2>
+    <div class="list" id="attention"></div>
+    <h3 class="sub">فواتير اليوم</h3>
+    <div class="list" id="todayJobs"></div>
+  </section>
+
+  <section class="sec"><h2>🔁 القطعة الصغيرة (ESP)</h2>
+    <div class="list" id="espBox"></div>
+    <button id="restartBtn" class="soft wide">🔁 إعادة تشغيل القطعة الصغيرة (ESP)</button>
+  </section>
+
+  <section class="sec"><h2>⚙️ إعدادات الورق</h2>
+    <div class="rowform"><label for="rollDefault">طول الرول المعتاد (متر)</label><input id="rollDefault" type="text" class="num" inputmode="decimal" autocomplete="off" dir="ltr"></div>
+    <div class="rowform"><label for="lowPaper">نبّهني إذا باقي أقل من (متر)</label><input id="lowPaper" type="text" class="num" inputmode="decimal" autocomplete="off" dir="ltr"></div>
+    <button id="saveSettingsBtn" class="wide">💾 حفظ الإعدادات</button>
+  </section>
+
+  <div id="ownerArea" hidden>
+    <section class="sec"><h2>🩺 التشخيص <span class="tag">🔒 لك فقط</span></h2><div class="list" id="diag"></div></section>
+    <section class="sec"><h2>📊 الإحصائيات <span class="tag">🔒 لك فقط</span></h2><div id="stats"></div></section>
+    <section class="sec"><h2>📋 سجل آخر 7 أيام <span class="tag">🔒 لك فقط</span></h2><div class="list" id="log"></div></section>
+    <section class="sec"><h2>🖤 الطباعة <span class="tag">🔒 لك فقط</span></h2>
+      <p>درجة الغمق</p>
+      <div class="seg" id="darkness" role="radiogroup" aria-label="درجة الغمق">
+        <button type="button" data-v="0" role="radio">عادي</button><button type="button" data-v="1" role="radio">أغمق شوي</button><button type="button" data-v="2" role="radio">غامق</button><button type="button" data-v="3" role="radio">غامق جدًا</button>
+      </div>
+      <label class="switch"><input id="beep" type="checkbox"><span>🔔 صوت تنبيه مع فاتورة المطبخ</span></label>
+      <p class="hint">التغيير يطبق من الفاتورة الجاية. يحتاج الكود الجديد للقطعة الصغيرة (ESP).</p>
+    </section>
+    <section class="sec"><h2>⬆️ تحديث كود القطعة الصغيرة (ESP) <span class="tag">🔒 لك فقط</span></h2>
+      <div id="otaState"></div>
+      <label class="pick">📂 اختيار ملف الكود ‎.bin<input id="fwFile" type="file" accept=".bin,application/octet-stream"></label>
+      <div class="meter" id="fwMeter" hidden><i style="width:0%"></i></div>
+      <button id="fwCancelBtn" class="soft wide" hidden>إلغاء التحديث المنتظر</button>
+      <p class="hint">القطعة تنزّل التحديث لما ما يكون فيه طباعة، وتتأكد منه قبل التركيب. إذا ما اشتغل، ترجع للنسخة السابقة لحالها.</p>
+    </section>
+    <section class="sec"><h2>💬 أزرار التيليجرام <span class="tag">🔒 لك فقط</span></h2>
+      <p id="tgText">…</p>
+      <button id="tgBtn" class="soft wide">🔗 ربط أزرار التيليجرام</button>
+    </section>
+  </div>
+  <p class="hint center" id="updated"></p>
+</main>
+<script src="ui-modal.js?v=6.0.0"></script><script src="config.js?v=6.0.0"></script><script src="auth.js?v=6.0.0"></script><script src="theme.js?v=6.0.0"></script><script src="db.js?v=6.0.0"></script>
+<script src="js/printer.js?v=1.0.0"></script>
+</body></html>
