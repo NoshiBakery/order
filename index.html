@@ -89,6 +89,12 @@ html[data-theme="dark"][data-auth-state="error"]::before{background:#160f12;colo
 
 <main id="ordersSection">
 
+  <!-- تعديل فاتورة محفوظة: يوضح أي طلب يُعدّل، مع مخرج منه. -->
+  <div id="editingOrderBar" class="incoming-draft-bar" hidden>
+    <div><strong>✏️ تعدّل طلب</strong><span id="editingOrderBarText"></span></div>
+    <button type="button" id="cancelEditingBtn">إلغاء التعديل</button>
+  </div>
+
   <!-- Website-order preparation can be cancelled safely before Save. -->
   <div id="incomingDraftBar" class="incoming-draft-bar" hidden>
     <div><strong>طلب موقع قيد التجهيز</strong><span id="incomingDraftBarText"></span></div>
@@ -442,7 +448,7 @@ html[data-theme="dark"][data-auth-state="error"]::before{background:#160f12;colo
 <script src="incoming.js?v=6.0.0"></script>
 
 <!-- NOSHI: original inline script #1; same execution position, now external. -->
-<script src="js/index.js?v=6.0.0"></script>
+<script src="js/index.js?v=6.0.1"></script>
 <!-- مودال اختيار المندوب -->
 <div id="mandoubModal" class="modal">
   <div class="modal-content">

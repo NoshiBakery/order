@@ -1050,6 +1050,17 @@ async function updatePaymentStatus(month, index, isChecked, event) {
   }
 }
 
+  // الطلب المحذوف لا يبقى مفتوحًا للتعديل في صفحة المنتجات.
+  // لو تعذر المسح فالحذف نفسه ناجح، وصفحة المنتجات تتأكد من وجود الطلب عند الفتح.
+  async function clearEditingMarkFor(order) {
+    try {
+      const mark = await NoshiDB.get("editingOrder", null);
+      if (mark && quickOrderIdentity(mark.order) === quickOrderIdentity(order)) await NoshiDB.remove("editingOrder");
+    } catch (error) {
+      console.warn("تعذر مسح علامة التعديل:", error);
+    }
+  }
+
   // حذف الطلب
   function deleteOrder(monthKey, orderIndex, event) {
     event.preventDefault();
@@ -1100,6 +1111,7 @@ document.getElementById('confirmBtn').addEventListener('click', function() {
       latest[monthKey].splice(target.index, 1);
       if (!latest[monthKey].length) delete latest[monthKey];
       await NoshiDB.set("salesData", latest);
+      await clearEditingMarkFor(baseline);
       salesData = latest;
       changeMonth(0);
     } catch (error) {
@@ -1331,6 +1343,7 @@ function openQuickOrder(sourceMonth, index) {
       dialog.querySelectorAll("button,input,select").forEach(el => el.disabled = needsRefresh && el.dataset.quick !== "close");
     }
     if (saved) {
+      if (action === "confirm-delete") await clearEditingMarkFor(baseline);
       dialog.close();
       dialog.remove();
       try {

@@ -114,6 +114,84 @@ async function initIndexStorage() {
   const paymentSound = document.getElementById("paymentSound");
   const noteSound = document.getElementById("noteSound");
 
+// الطلب الذي فتحته هذه الصفحة للتعديل. الحفظ يعتمد عليه، لا على علامة قديمة في التخزين.
+let activeEditingOrder = null;
+// طلب الموقع الذي تجهّزه هذه الصفحة. لا يرتبط بطلب آخر يُسجّل بعد مسح السلة.
+let activeIncomingDraft = null;
+let orderSaveStarted = false;
+
+// نمسح علامة التعديل فقط إذا كانت لنفس الطلب؛ قد يكون تبويب آخر يعدّل طلبًا غيره.
+async function clearEditingMark(order) {
+  const mark = await NoshiDB.get("editingOrder", null);
+  if (mark && String(mark.order?.id ?? "") === String(order?.id ?? "")) await NoshiDB.remove("editingOrder");
+}
+
+// خروج من التعديل بصفحة نظيفة. الطلب الأصلي لا يتغير.
+async function leaveEditing() {
+  try {
+    await clearEditingMark(activeEditingOrder?.order);
+  } catch (error) {
+    console.error("تعذر إلغاء التعديل:", error);
+    alert("تعذر إلغاء التعديل الآن. حدّث الصفحة ثم أعد المحاولة.");
+    return;
+  }
+  window.location.replace("index.html");
+}
+
+async function clearIncomingMark(draft) {
+  const mark = await NoshiDB.get("incomingOrderDraft", null);
+  if (mark && String(mark.externalRequestId || "") === String(draft?.externalRequestId || "")) await NoshiDB.remove("incomingOrderDraft");
+}
+
+// مسح السلة أثناء تجهيز طلب موقع: الطلب يبقى جديدًا في طلبات الموقع، والصفحة تفتح نظيفة.
+async function clearIncomingOrder() {
+  if (orderSaveStarted) return;
+  const yes = await NoshiUI.confirm(
+    `طلب ${activeIncomingDraft.clientName || "العميلة"} ما راح ينقبل، ويبقى في طلبات الموقع.`,
+    { title: "إلغاء تجهيز طلب الموقع؟", confirmText: "إلغاء التجهيز", cancelText: "متابعة التجهيز" }
+  );
+  if (!yes || orderSaveStarted) return;
+  try {
+    await clearIncomingMark(activeIncomingDraft);
+  } catch (error) {
+    console.error("تعذر إلغاء تجهيز طلب الموقع:", error);
+    alert("تعذر إلغاء التجهيز الآن. لم تتغير حالة طلب الموقع.");
+    return;
+  }
+  window.location.replace("index.html");
+}
+
+async function cancelEditing() {
+  if (orderSaveStarted) return;
+  const yes = await NoshiUI.confirm(
+    `لن تُحفظ تغييراتك، وطلب ${activeEditingOrder.order.client || "العميلة"} الأصلي يبقى كما هو.`,
+    { title: "إلغاء التعديل؟", confirmText: "إلغاء التعديل", cancelText: "متابعة التعديل" }
+  );
+  if (yes && !orderSaveStarted) await leaveEditing();
+}
+
+let editedOrderGoneShown = false;
+async function handleEditedOrderGone() {
+  if (editedOrderGoneShown) return;
+  editedOrderGoneShown = true;
+  await NoshiUI.alert("هذا الطلب محذوف، فلا يمكن تعديله. ستفتح لك صفحة المنتجات من جديد.", { title: "الطلب محذوف" });
+  await leaveEditing();
+}
+
+// قد يكون الطلب حُذف من هذا الجهاز أو غيره. فشل القراءة لا يعني أنه محذوف.
+async function checkEditedOrderExists() {
+  const id = String(activeEditingOrder?.order?.id ?? "");
+  if (!id) return;
+  try {
+    const sales = await NoshiDB.get("salesData", null);
+    if (!sales || typeof sales !== "object" || orderSaveStarted) return;
+    const exists = Object.values(sales).some(rows => Array.isArray(rows) && rows.some(o => String(o?.id ?? "") === id));
+    if (!exists) await handleEditedOrderGone();
+  } catch (error) {
+    console.warn("تعذر التأكد من وجود الطلب:", error);
+  }
+}
+
 // تهيئة الصفحة
 document.addEventListener("DOMContentLoaded", async () => {
   try {
@@ -135,7 +213,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   
   // ✅ إذا فيه طلب قديم يتم تحريره
   const editingOrder = await NoshiDB.get("editingOrder", null);
+  activeEditingOrder = editingOrder;
   if (editingOrder) {
+    document.getElementById("editingOrderBarText").textContent = editingOrder.order.client || "";
+    document.getElementById("cancelEditingBtn").addEventListener("click", cancelEditing);
+    document.getElementById("editingOrderBar").hidden = false;
+    checkEditedOrderExists();
     cart = editingOrder.order.items.map(i => ({
       name: i.name,
       originalName: i.originalName || i.name,
@@ -240,6 +323,7 @@ preparingCouponDiscount = Math.max(
   Number(incomingDraft?.couponDiscount || 0)
 );
     if (incomingDraft && Array.isArray(incomingDraft.items)) {
+      activeIncomingDraft = incomingDraft;
       const incomingBar=document.getElementById('incomingDraftBar');
       const incomingBarText=document.getElementById('incomingDraftBarText');
       if(incomingBar){
@@ -619,6 +703,10 @@ clientSelect.addEventListener("input", () => {
   }
 
   function clearCart() {
+    // أثناء تعديل فاتورة: مسح السلة وحدها يجعل الطلب التالي يُحفظ فوق الطلب القديم.
+    if (activeEditingOrder) return cancelEditing();
+    // ومثله طلب الموقع: الطلب التالي كان يُسجّل على أنه طلب الموقع.
+    if (activeIncomingDraft) return clearIncomingOrder();
     cart = [];
     generalDiscount = 0;
     paymentMethod = null;
@@ -870,8 +958,8 @@ async function approveOrder() {
   if (approveButton) approveButton.disabled = true;
 
   try {
-    // ✅ قراءة وضع التعديل من IndexedDB
-    var editingOrder = await NoshiDB.get("editingOrder", null);
+    // ✅ وضع التعديل كما فُتح في هذه الصفحة
+    var editingOrder = activeEditingOrder;
 
     // ✅ وقت/تاريخ التسليم (قفل أمان عند التعديل)
     var deliveryInputEl = document.getElementById("deliveryDateInput");
@@ -996,9 +1084,7 @@ async function approveOrder() {
     }
 
     // إذا كان الطلب قادمًا من الموقع الخارجي نحفظ معرفه لمنع التكرار لاحقًا في D1.
-const incomingDraft = !editingOrder
-  ? await NoshiDB.get("incomingOrderDraft", null)
-  : null;
+const incomingDraft = !editingOrder ? activeIncomingDraft : null;
 	  if (incomingDraft && incomingDraft.externalRequestId) {
       orderData.externalRequestId = incomingDraft.externalRequestId;
       orderData.externalOrderNumber = incomingDraft.externalOrderNumber || incomingDraft.externalRequestId;
@@ -1028,7 +1114,7 @@ const incomingDraft = !editingOrder
         } catch (e) {
           if (!(e?.status === 409 && e?.data?.error === 'ORDER_ALREADY_DECIDED')) throw e;
         }
-        await NoshiDB.remove("incomingOrderDraft");
+        await clearIncomingMark(incomingDraft);
         showMessage("✅ هذا الطلب محفوظ مسبقًا ولم يتم تكراره");
         setTimeout(() => { window.location.href = `order.html#order-${existingExternal.order.id}`; }, 700);
         return;
@@ -1062,7 +1148,7 @@ const incomingDraft = !editingOrder
 
       // لو لم نجد الأصل نوقف الحفظ بدل إنشاء نسخة ثانية بأي حال.
       if (!editTarget) {
-        throw new Error("EDIT_ORDER_NOT_FOUND");
+        throw Object.assign(new Error("EDIT_ORDER_NOT_FOUND"), { code: "EDIT_ORDER_NOT_FOUND" });
       }
 
       const savedOrder = salesData[editTarget.month][editTarget.index];
@@ -1087,10 +1173,11 @@ const incomingDraft = !editingOrder
     }
 
     // نحفظ أولًا. لا نحذف وضع التعديل إلا بعد نجاح الحفظ السحابي.
+    orderSaveStarted = true;
     await NoshiDB.set("salesData", salesData);
     pendingNewOrder = null;
     if (editingOrder) {
-      await NoshiDB.remove("editingOrder");
+      await clearEditingMark(editingOrder.order);
     }
 
 // صفحة المناديب تعتمد على salesData مباشرة؛ لا نكرر نفس الطلب في mandoubOrders.
@@ -1101,7 +1188,7 @@ const incomingDraft = !editingOrder
         if (NoshiAuth.enabled()) {
           await NoshiAuth.api(`/api/incoming-orders/${encodeURIComponent(incomingDraft.externalRequestId)}/accept`, { method: 'POST' });
         }
-        await NoshiDB.remove("incomingOrderDraft");
+        await clearIncomingMark(incomingDraft);
       } catch (externalError) {
         // الطلب الداخلي محفوظ بالفعل. نبقي الـdraft محليًا حتى تعيد المحاولة؛
         // فحص externalRequestId أدناه يمنع إنشاء نسخة داخلية ثانية.
@@ -1165,8 +1252,11 @@ const incomingDraft = !editingOrder
   } catch (error) {
     console.error("فشل حفظ الطلب في IndexedDB:", error);
     approveOrderInFlight = false;
+    orderSaveStarted = false;
     if (approveButton) approveButton.disabled = false;
-    if (error.code === "REVISION_CONFLICT") {
+    if (error.code === "EDIT_ORDER_NOT_FOUND") {
+      await handleEditedOrderGone();
+    } else if (error.code === "REVISION_CONFLICT") {
       alert("تم تعديل الطلبات من جهاز آخر. لم يُحفظ هذا الطلب؛ اضغط الحفظ مرة أخرى لإعادة قراءة البيانات.");
     } else if (error.code === "ORDER_CHANGED") {
       alert("تغيّرت هذه الفاتورة من جهاز آخر بعد ما فتحتها للتعديل. لم يُحفظ تعديلك؛ ارجع لصفحة الطلبات وافتح التعديل من جديد.");

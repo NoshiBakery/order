@@ -288,6 +288,8 @@ createClientBtn.addEventListener('click', async () => {
       // IMPORTANT: this is only a local preparation step. The external order
       // remains New until the internal order is actually saved successfully.
       // This makes the Back button on index.html a true safe cancel.
+      // تعديل قديم معلّق يحجب طلب الموقع في صفحة المنتجات؛ نلغيه والطلب الأصلي يبقى كما هو.
+      await NoshiDB.remove('editingOrder');
       await NoshiDB.set('incomingOrderDraft',draft);
       location.href='index.html?incoming='+encodeURIComponent(o.id);
     }catch(e){NoshiUI.alert('تعذر تجهيز الطلب: '+(e.message||e),{title:'قبول الطلب'})}
