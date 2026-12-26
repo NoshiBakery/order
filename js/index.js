@@ -19,7 +19,8 @@
     {name: "كيكة شوكليت", price: 50, img:"images/thumbs/choco.webp"},
     {name: "ميني كيك ليمون", price: 60, img:"images/thumbs/minilemon.webp"},
     {name: "كيكة الكيري", price: 45, img:"images/thumbs/kiri.webp"},
-    {name: "ماتيلدا كيك", price: 75, img:"images/thumbs/mitlda.webp"}
+    {name: "ماتيلدا كيك", price: 75, img:"images/thumbs/mitlda.webp"},
+    {name: "كيكة الدخن", price: 60, img:"images/thumbs/dukhn.webp"}
   ];
 
   const sweets = [
